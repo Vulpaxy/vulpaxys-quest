@@ -320,6 +320,9 @@ const WORLDS=[
 const SLOT_TYPES=['over','over','under','athletic','over','athletic','castle'],SECRET_TYPES=['over','athletic','under','over','athletic','under','athletic','over'];
 // DEMO is switched to true by scripts/build-web.js for the in-browser demo (World 1 only).
 const DEMO=false;
+// APP_VERSION is stamped by scripts/android-prep.js; the Android app uses it to look for updates.
+const APP_VERSION='dev';
+if(!DEMO&&APP_VERSION!=='dev'&&window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&navigator.onLine!==false)setTimeout(()=>{fetch('https://api.github.com/repos/Vulpaxy/vulpaxys-quest/releases/latest').then(r=>r.ok?r.json():null).then(rel=>{if(!rel)return;const v=s=>String(s).replace(/^v/,'').split('.').map(n=>parseInt(n,10)||0),a=v(rel.tag_name),b=v(APP_VERSION);let nw=false;for(let i=0;i<3;i++){if((a[i]||0)!==(b[i]||0)){nw=(a[i]||0)>(b[i]||0);break;}}const apk=(rel.assets||[]).find(x=>/\.apk$/i.test(x.name));if(nw&&apk&&confirm("Vulpaxy's Quest "+rel.tag_name+" is available (you have "+APP_VERSION+"). Download the update now?\n\nWhen the download finishes, open it and tap Install."))location.href=apk.browser_download_url;}).catch(()=>{});},4000);
 const SW=8,FINAL=55,WS=wi=>wi*7,WLEN=wi=>wi===SW?8:7,wOf=i=>Math.min(SW,i/7|0),kOf=i=>i-wOf(i)*7;
 function genDef(idx){const wi=wOf(idx),s=kOf(idx),Wd=WORLDS[wi],type=Wd.secret?SECRET_TYPES[s]:SLOT_TYPES[s];
  const theme=type==='castle'?'castle':type==='under'&&!Wd.secret?'cave':Wd.theme;

@@ -29,4 +29,6 @@ const gradle = path.join(A, 'build.gradle');
 let g = fs.readFileSync(gradle, 'utf8');
 g = g.replace(/versionCode \d+/, 'versionCode ' + versionCode).replace(/versionName "[^"]*"/, 'versionName "' + versionName + '"');
 fs.writeFileSync(gradle, g);
+const www = path.join(__dirname, '..', 'www', 'index.html');
+if (fs.existsSync(www)) fs.writeFileSync(www, fs.readFileSync(www, 'utf8').replace("const APP_VERSION='dev';", "const APP_VERSION='" + versionName + "';"));
 console.log('Android project prepared, versionCode', versionCode);

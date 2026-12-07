@@ -58,6 +58,7 @@ function createWindow() {
   });
   win.loadFile(path.join(__dirname, 'index.html'));
   win.webContents.on('did-finish-load', () => startPads(win));
+  win.webContents.once('did-finish-load', () => setTimeout(() => require('./updater').checkForUpdates(win), 4000));
   // F11 toggles full screen, Ctrl/Cmd+Q quits (handled by default menu roles on macOS)
   win.webContents.on('before-input-event', (event, input) => {
     if (input.type === 'keyDown' && input.key === 'F11') {
