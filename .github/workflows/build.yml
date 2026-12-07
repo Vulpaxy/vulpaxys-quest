@@ -73,9 +73,15 @@ jobs:
       - run: npx cap sync android
       - name: Test APK (install directly on a phone)
         run: |
-          if [ -n "$APK_KS" ]; then mkdir -p ~/.android && echo "$APK_KS" | base64 -d > ~/.android/debug.keystore; fi
           cd android && chmod +x gradlew && ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../Vulpaxys-Quest-android.apk
+          if [ -n "$APK_KS" ]; then
+            echo "$APK_KS" | base64 -d > ../apk.p12
+            BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+            "$BT/apksigner" sign --ks ../apk.p12 --ks-type PKCS12 --ks-pass pass:android --ks-key-alias androiddebugkey --out ../Vulpaxys-Quest-android.apk app/build/outputs/apk/debug/app-debug.apk
+            "$BT/apksigner" verify --print-certs ../Vulpaxys-Quest-android.apk | grep -q "Vulpaxy's Quest" || { echo "APK not signed with the game key"; exit 1; }
+          else
+            echo "Secret ANDROID_APK_KEYSTORE_B64 is missing: phones could not update this APK"; exit 1
+          fi
       - name: Signed Play Store bundle
         if: ${{ env.ANDROID_KEYSTORE_B64 != '' }}
         run: |
