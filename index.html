@@ -273,7 +273,8 @@ const inp=k=>!!(keys[k]||pad[k]||tkeys[k]);
 const tkeys={};let touchOn=false;
 function enableTouch(){if(!document.body.classList.contains('touch')){document.body.classList.add('touch');fit();}touchOn=true;}
 if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)enableTouch();
-function touchScan(e){enableTouch();initAudio();const now={};for(const t of e.touches){const el=document.elementFromPoint(t.clientX,t.clientY);const b=el&&el.closest&&el.closest('.tb');if(b)now[b.dataset.k]=true;else if(e.type==='touchstart'&&t===e.changedTouches[0]&&(state==='title'||state==='map'||state==='worlds'||state==='ending'||state==='secretopen'||state==='gameover'||state==='padinfo'))pressed.jump=true;}
+function touchScan(e){enableTouch();initAudio();const now={};const onBtn=t=>{const el=document.elementFromPoint(t.clientX,t.clientY);return el&&el.closest&&el.closest('.tb');};for(const t of e.touches){const b=onBtn(t);if(b)now[b.dataset.k]=true;}
+ if(e.type==='touchstart'&&(state==='title'||state==='map'||state==='worlds'||state==='ending'||state==='secretopen'||state==='gameover'||state==='padinfo'))for(const t of e.changedTouches)if(!onBtn(t))pressed.jump=true;
  for(const b of document.querySelectorAll('.tb')){const k=b.dataset.k;if(now[k]&&!tkeys[k])pressed[k]=true;tkeys[k]=!!now[k];b.classList.toggle('on',!!now[k]);}e.preventDefault();}
 for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touchScan,{passive:false});
 
@@ -809,7 +810,7 @@ function drawMap(){const wi=wOf(mapNode),Wd=WORLDS[wi];ctx.fillStyle=Wd.sea;ctx.
  if(wi>0&&(frame>>5)%2)txt('<',4,100,'#ffffff',2);if(wi<SW&&maxNode()>=WS(wi+1)&&(frame>>5)%2)txt('>',W-10,100,'#ffffff',2);
  txt(lvLabel(mapNode)+'  '+LV[mapNode].name,W/2,H-25,'#ffffff',1,1);
  const tot=countMedals(mapNode),got=(save.medals[mapNode]||[]).length;for(let i=0;i<tot;i++)ctx.drawImage(i<got?SPR.medalMini:SPR.medalEmpty,W/2-14+i*10,H-17);
- txt(save.cleared>mapNode?'CLEARED - PLAY AGAIN WITH ENTER':'PRESS ENTER OR Z TO PLAY',W/2,H-8,save.cleared>mapNode?'#b07cf0':'#ffd84a',1,1);}
+ txt(save.cleared>mapNode?(isTouch()?'CLEARED - TAP TO PLAY AGAIN':'CLEARED - PLAY AGAIN WITH ENTER'):(isTouch()?'TAP TO PLAY':'PRESS ENTER OR Z TO PLAY'),W/2,H-8,save.cleared>mapNode?'#b07cf0':'#ffd84a',1,1);}
 function stepMap(){const maxN=maxNode(),before=wOf(mapNode);
  if(pressed.back){state='worlds';worldSel=before;SFX.select();return;}
  if((pressed.right||pressed.up)&&mapNode<maxN){mapNode++;SFX.select();}
@@ -822,9 +823,10 @@ function drawTitle(){titleX+=0.6;const th=THEMES.grass;drawBG(th,titleX);TL=tile
  txt('A PIXEL PLATFORM ADVENTURE',W/2,82,'#d6cde8',1,1);
  const padUI=padActive&&padCfg;const im=PSETS[0].b_stand[0];ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,padUI?14:W/2-16,192-48,32,48);ctx.restore();
  const gx=(frame*0.5)%(W+64)-32;blit(SPR.grump[(frame>>3)&1],W-gx,176);
- if((frame>>5)%2===0)txt(padActive&&padCfg?'PRESS '+STARTN[padFamily]+' OR '+bName(padCfg.jump):'PRESS ENTER',W/2,118,'#ffffff',1,1);
+ if((frame>>5)%2===0)txt(padActive&&padCfg?'PRESS '+STARTN[padFamily]+' OR '+bName(padCfg.jump):document.body.classList.contains('touch')?'TAP TO START':'PRESS ENTER',W/2,118,'#ffffff',1,1);
  if(padUI){ctx.fillStyle='rgba(20,10,34,0.6)';ctx.fillRect(54,140,196,64);drawPadLines(144,140);}
  txt('HI! SAVE LILAC ISLE FROM BARON BRAMBLE',W/2,132,'#ffffff',1,1);}
+const isTouch=()=>document.body.classList.contains('touch');
 function drawCenter(lines){ctx.fillStyle='#140a22';ctx.fillRect(0,0,W,H);lines.forEach(([s,y,c,sc])=>txt(s,W/2,y,c||'#fff',sc||1,1));}
 
 function checkSecret(){if(secretOpen()&&!save.secretSeen){state='secretopen';timer=0;SFX.win();}}
@@ -843,7 +845,7 @@ function drawWorlds(){ctx.fillStyle='#140a22';ctx.fillRect(0,0,W,H);txt('SELECT 
   if(!open){ctx.fillStyle='rgba(20,10,34,0.6)';ctx.fillRect(cx,cy,76,38);txt('LOCKED',cx+38,cy+48,'#7a7890',1,1);continue;}
   let done=0,mg=0,mt=0;for(let k=0;k<WLEN(w);k++){const i=WS(w)+k;if(save.cleared>i)done++;mg+=(save.medals[i]||[]).length;mt+=countMedals(i);}
   txt(done+'/'+WLEN(w),cx+4,cy+48,done===WLEN(w)?'#ffd84a':'#d6cde8');ctx.drawImage(SPR.medalMini,cx+40,cy+47);txt(mg+'/'+mt,cx+72,cy+48,mg===mt?'#ffd84a':'#d6cde8',1,2);}
- txt(padActive&&padCfg?bName(padCfg.jump)+': PLAY   '+SELN[padFamily]+': TITLE':'ENTER: PLAY   ESC: TITLE',W/2,215,'#b07cf0',1,1);}
+ txt(padActive&&padCfg?bName(padCfg.jump)+': PLAY   '+SELN[padFamily]+': TITLE':isTouch()?'TAP TO PLAY   ARROWS: CHOOSE':'ENTER: PLAY   ESC: TITLE',W/2,215,'#b07cf0',1,1);}
 // ---- ending cutscene ----
 const END_B=300,END_C=END_B+8*100;
 function bossImg(k,f){const x=SPR.bosses[k][f&1];return Array.isArray(x)?x[k===7?0:1]:x;}
@@ -876,7 +878,7 @@ function drawEnding(){const t=endT;
  txt('LILAC ISLE IS SAFE AGAIN!',W/2,26,'#ffd84a',2,1);txt('THANKS FOR PLAYING!',W/2,48,'#ffffff',1,1);
  const[m,tt]=mainMedals();txt('SCORE '+String(score).padStart(7,'0'),W/2,64,'#ffffff',1,1);txt('MEDALS '+m+'/'+tt,W/2,74,'#ffd84a',1,1);
  if(m>=tt)txt('SOMETHING STIRS IN THE NIGHT SKY...',W/2,92,'#ff8ad8',1,1);
- if(q>150&&(frame>>5)%2)txt('PRESS ENTER TO RETURN TO THE MAP',W/2,116,'#ffffff',1,1);}
+ if(q>150&&(frame>>5)%2)txt(isTouch()?'TAP TO RETURN TO THE MAP':'PRESS ENTER TO RETURN TO THE MAP',W/2,116,'#ffffff',1,1);}
 
 // ================= main loop =================
 function step(){frame++;pollPad();
@@ -912,7 +914,7 @@ function render(){ctx.imageSmoothingEnabled=false;
   case 'padinfo':drawCenter([['CONTROLLER READY',40,'#ffd84a',2],[(padFamily==='ps'?'PLAYSTATION':padFamily==='nintendo'?'NINTENDO':'XBOX-STYLE')+' LAYOUT',62,'#b07cf0',1]]);drawPadLines(84);if(timer>40&&(frame>>5)%2===0)txt('PRESS '+bName(padCfg.jump)+' TO CONTINUE',W/2,160,'#ffffff',1,1);break;
   case 'gameover':drawCenter([['GAME OVER',96,'#e0457b',3],['BARON BRAMBLE LAUGHS...',130,'#d6cde8',1]]);break;
   case 'worlds':drawWorlds();break;
-  case 'secretopen':drawCenter([['ALL MEDALS FOUND!',50,'#ffd84a',2],['A SECRET WORLD HAS OPENED:',90,'#ffffff',1],['STARLIGHT SUMMIT',104,'#ff8ad8',2],['8 NEW LEVELS. NO BOSSES. JUST YOU AND THE STARS.',134,'#d6cde8',1]]);if(timer>60&&(frame>>5)%2===0)txt('PRESS ENTER',W/2,170,'#ffffff',1,1);{const im=PSETS[3+((frame>>3)%3)].b_jump[0];ctx.drawImage(im,W/2-8,180-Math.abs(Math.sin(frame*0.08))*10);}break;
+  case 'secretopen':drawCenter([['ALL MEDALS FOUND!',50,'#ffd84a',2],['A SECRET WORLD HAS OPENED:',90,'#ffffff',1],['STARLIGHT SUMMIT',104,'#ff8ad8',2],['8 NEW LEVELS. NO BOSSES. JUST YOU AND THE STARS.',134,'#d6cde8',1]]);if(timer>60&&(frame>>5)%2===0)txt(isTouch()?'TAP TO CONTINUE':'PRESS ENTER',W/2,170,'#ffffff',1,1);{const im=PSETS[3+((frame>>3)%3)].b_jump[0];ctx.drawImage(im,W/2-8,180-Math.abs(Math.sin(frame*0.08))*10);}break;
   case 'ending':drawEnding();break;}}
 SPR.shellF=SPR.shell.map(flipH);const flipFire=SPR.fire.map(flipH);
 let last=performance.now(),acc=0;
