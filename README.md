@@ -101,7 +101,7 @@ Every world ends in a castle with its own boss.
 </tr>
 <tr>
 <td align="center"><img src="docs/img/baron.png" height="160" alt="Baron Bramble"></td>
-<td><h3>Baron Bramble</h3><i>World 8 · Bramble Volcano</i><br>The giant crowned pumpkin king behind it all, waiting in Bramble Keep at the top of the volcano. He breathes fire, throws bursts of hammers and calls in Grumpkins. Takes four stomps, and gets faster with every hit.</td>
+<td><h3>Baron Bramble</h3><i>World 8 · Bramble Volcano</i><br>The giant crowned pumpkin king behind it all, waiting in Bramble Keep at the top of the volcano. He stands on a vine bridge over the lava, breathing fire and throwing bursts of hammers. Don't try to stomp him: his crown hurts. Get past him and cut the bridge out from under him.</td>
 </tr>
 </table>
 
