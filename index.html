@@ -274,7 +274,7 @@ const tkeys={};let touchOn=false;
 function enableTouch(){if(!document.body.classList.contains('touch')){document.body.classList.add('touch');fit();}touchOn=true;}
 if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)enableTouch();
 function touchScan(e){enableTouch();initAudio();const now={};const onBtn=t=>{const el=document.elementFromPoint(t.clientX,t.clientY);return el&&el.closest&&el.closest('.tb');};for(const t of e.touches){const b=onBtn(t);if(b)now[b.dataset.k]=true;}
- if(e.type==='touchstart'&&(state==='title'||state==='map'||state==='worlds'||state==='ending'||state==='secretopen'||state==='gameover'||state==='padinfo'))for(const t of e.changedTouches)if(!onBtn(t))pressed.jump=true;
+ if(e.type==='touchstart'&&(state==='title'||state==='map'||state==='worlds'||state==='ending'||state==='secretopen'||state==='gameover'||state==='padinfo'))for(const t of e.changedTouches)if(!onBtn(t)){const r=cv.getBoundingClientRect();if(state==='map'&&t.clientY>=r.top&&t.clientY<r.top+r.height*20/H)pressed.back=true;else pressed.jump=true;}
  for(const b of document.querySelectorAll('.tb')){const k=b.dataset.k;if(now[k]&&!tkeys[k])pressed[k]=true;tkeys[k]=!!now[k];b.classList.toggle('on',!!now[k]);}e.preventDefault();}
 for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touchScan,{passive:false});
 
@@ -806,7 +806,7 @@ function drawMap(){const wi=wOf(mapNode),Wd=WORLDS[wi];ctx.fillStyle=Wd.sea;ctx.
  const tgt=nodeXY(mapNode);mapX+=(tgt[0]-mapX)*0.2;mapY+=(tgt[1]-mapY)*0.2;const moving=Math.abs(tgt[0]-mapX)>1;
  const img=PSETS[power===2?1:power===3?2:0][moving?['s_walk1','s_walk2'][(frame>>3)%2]:'s_stand'][tgt[0]<mapX-1?1:0];blit(img,mapX-8,mapY-18-(moving?0:((frame>>4)%2)));
  ctx.fillStyle='rgba(20,10,34,0.85)';ctx.fillRect(0,0,W,20);ctx.fillRect(0,H-30,W,30);
- txt((Wd.secret?'SECRET':'WORLD '+(wi+1))+' - '+Wd.name,W/2,4,'#ffd84a',1,1);txt(padActive&&padCfg?SELN[padFamily]+': WORLDS':'ESC: WORLDS',W/2,12,'#b07cf0',1,1);txt('VULPAXY X'+String(lives).padStart(2,'0'),8,12,'#ffffff');txt('SCORE '+String(score).padStart(7,'0'),W-8,12,'#ffffff',1,2);
+ txt((Wd.secret?'SECRET':'WORLD '+(wi+1))+' - '+Wd.name,W/2,4,'#ffd84a',1,1);txt(padActive&&padCfg?SELN[padFamily]+': WORLDS':isTouch()?'TAP HERE: WORLDS':'ESC: WORLDS',W/2,12,'#b07cf0',1,1);txt('VULPAXY X'+String(lives).padStart(2,'0'),8,12,'#ffffff');txt('SCORE '+String(score).padStart(7,'0'),W-8,12,'#ffffff',1,2);
  if(wi>0&&(frame>>5)%2)txt('<',4,100,'#ffffff',2);if(wi<SW&&maxNode()>=WS(wi+1)&&(frame>>5)%2)txt('>',W-10,100,'#ffffff',2);
  txt(lvLabel(mapNode)+'  '+LV[mapNode].name,W/2,H-25,'#ffffff',1,1);
  const tot=countMedals(mapNode),got=(save.medals[mapNode]||[]).length;for(let i=0;i<tot;i++)ctx.drawImage(i<got?SPR.medalMini:SPR.medalEmpty,W/2-14+i*10,H-17);
