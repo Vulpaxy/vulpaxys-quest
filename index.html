@@ -274,7 +274,7 @@ const tkeys={};let touchOn=false;
 function enableTouch(){if(!document.body.classList.contains('touch')){document.body.classList.add('touch');fit();}touchOn=true;}
 if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)enableTouch();
 function touchScan(e){enableTouch();initAudio();const now={};const onBtn=t=>{const el=document.elementFromPoint(t.clientX,t.clientY);return el&&el.closest&&el.closest('.tb');};for(const t of e.touches){const b=onBtn(t);if(b)now[b.dataset.k]=true;}
- if(e.type==='touchstart'&&(state==='title'||state==='map'||state==='worlds'||state==='ending'||state==='secretopen'||state==='gameover'||state==='padinfo'))for(const t of e.changedTouches)if(!onBtn(t)){const r=cv.getBoundingClientRect();if(state==='map'&&t.clientY>=r.top&&t.clientY<r.top+r.height*20/H)pressed.back=true;else pressed.jump=true;}
+ if(e.type==='touchstart'&&(state==='title'||state==='map'||state==='worlds'||state==='ending'||state==='secretopen'||state==='demoend'||state==='gameover'||state==='padinfo'))for(const t of e.changedTouches)if(!onBtn(t)){const r=cv.getBoundingClientRect();if(state==='map'&&t.clientY>=r.top&&t.clientY<r.top+r.height*20/H)pressed.back=true;else pressed.jump=true;}
  for(const b of document.querySelectorAll('.tb')){const k=b.dataset.k;if(now[k]&&!tkeys[k])pressed[k]=true;tkeys[k]=!!now[k];b.classList.toggle('on',!!now[k]);}e.preventDefault();}
 for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touchScan,{passive:false});
 
@@ -305,6 +305,8 @@ const WORLDS=[
  {name:'BRAMBLE VOLCANO',theme:'volcano',en:'gkswpb',cannon:1,land:'#6a4a4a',landD:'#3a2424',sea:'#b0301c',names:['ASHEN ASCENT','MAGMA MARCH','CINDER CAVE','LAVA LEAPS','SCORCHED STEPS','ERUPTION EDGE','BRAMBLE KEEP']},
  {name:'STARLIGHT SUMMIT',theme:'starlight',en:'gkswpb',cannon:1,secret:1,land:'#ff8ad8',landD:'#c04aa0',sea:'#2a0e48',names:['TWINKLE TRAIL','COMET CLOUDS','NEBULA NOOK','MOONBEAM MAZE','STARDUST STEPS','GALAXY GLIDE','AURORA ARCH','SUMMIT OF STARS']}];
 const SLOT_TYPES=['over','over','under','athletic','over','athletic','castle'],SECRET_TYPES=['over','athletic','under','over','athletic','under','athletic','over'];
+// DEMO is switched to true by scripts/build-web.js for the in-browser demo (World 1 only).
+const DEMO=false;
 const SW=8,FINAL=55,WS=wi=>wi*7,WLEN=wi=>wi===SW?8:7,wOf=i=>Math.min(SW,i/7|0),kOf=i=>i-wOf(i)*7;
 function genDef(idx){const wi=wOf(idx),s=kOf(idx),Wd=WORLDS[wi],type=Wd.secret?SECRET_TYPES[s]:SLOT_TYPES[s];
  const theme=type==='castle'?'castle':type==='under'&&!Wd.secret?'cave':Wd.theme;
@@ -784,8 +786,8 @@ function renderLevel(){const sx=shake>0?((frame%2)?2:-2):0,sy=shake>0?((frame>>1
 
 // ================= map / title / screens =================
 function mainMedals(){let m=0,t=0;for(let i=0;i<=FINAL;i++){m+=(save.medals[i]||[]).length;t+=countMedals(i);}return[m,t];}
-function secretOpen(){const[m,t]=mainMedals();return m>=t;}
-function maxNode(){let n=Math.min(save.cleared,FINAL);if(secretOpen())n=Math.max(Math.min(save.cleared,LAST),FINAL+1);return n;}
+function secretOpen(){if(DEMO)return false;const[m,t]=mainMedals();return m>=t;}
+function maxNode(){if(DEMO)return Math.min(save.cleared,6);let n=Math.min(save.cleared,FINAL);if(secretOpen())n=Math.max(Math.min(save.cleared,LAST),FINAL+1);return n;}
 function worldOpen(w){return w===SW?secretOpen():maxNode()>=WS(w);}
 const nodeXY=i=>{const wi=wOf(i),k=kOf(i),n8=WLEN(wi)===8;return[(n8?23:26)+k*(n8?30:34),124+Math.round(Math.sin(k*1.25+wi*0.9)*36)];};
 const MAPS={};
@@ -820,7 +822,7 @@ function stepMap(){const maxN=maxNode(),before=wOf(mapNode);
 function drawTitle(){titleX+=0.6;const th=THEMES.grass;drawBG(th,titleX);TL=tilesFor(th);const o=-Math.round(titleX)%32;for(let x=o;x<W+32;x+=16){ctx.drawImage(TL.top[(x>>4)&1],x,192);ctx.drawImage(TL.in[0],x,208);}
  ctx.fillStyle='rgba(20,10,34,0.35)';ctx.fillRect(0,24,W,72);
  txt("VULPAXY'S",W/2,32,'#ffd84a',3,1);txt('QUEST',W/2,54,'#ffffff',4,1);
- txt('A PIXEL PLATFORM ADVENTURE',W/2,82,'#d6cde8',1,1);
+ txt('A PIXEL PLATFORM ADVENTURE',W/2,82,'#d6cde8',1,1);if(DEMO)txt('DEMO - WORLD 1',W/2,90,'#ffd84a',1,1);
  const padUI=padActive&&padCfg;const im=PSETS[0].b_stand[0];ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,padUI?14:W/2-16,192-48,32,48);ctx.restore();
  const gx=(frame*0.5)%(W+64)-32;blit(SPR.grump[(frame>>3)&1],W-gx,176);
  if((frame>>5)%2===0)txt(padActive&&padCfg?'PRESS '+STARTN[padFamily]+' OR '+bName(padCfg.jump):document.body.classList.contains('touch')?'TAP TO START':'PRESS ENTER',W/2,118,'#ffffff',1,1);
@@ -842,7 +844,7 @@ function drawWorlds(){ctx.fillStyle='#140a22';ctx.fillRect(0,0,W,H);txt('SELECT 
   ctx.fillStyle='rgba(20,10,34,0.8)';ctx.fillRect(cx,cy+38,76,18);
   txt(Wd.secret?'S':String(w+1),cx+3,cy+3,'#ffffff',2);
   txt(Wd.name,cx+38,cy+41,open?'#ffffff':'#7a7890',1,1);
-  if(!open){ctx.fillStyle='rgba(20,10,34,0.6)';ctx.fillRect(cx,cy,76,38);txt('LOCKED',cx+38,cy+48,'#7a7890',1,1);continue;}
+  if(!open){ctx.fillStyle='rgba(20,10,34,0.6)';ctx.fillRect(cx,cy,76,38);txt(DEMO&&w>0?'FULL GAME ONLY':'LOCKED',cx+38,cy+48,DEMO&&w>0?'#ffd84a':'#7a7890',1,1);continue;}
   let done=0,mg=0,mt=0;for(let k=0;k<WLEN(w);k++){const i=WS(w)+k;if(save.cleared>i)done++;mg+=(save.medals[i]||[]).length;mt+=countMedals(i);}
   txt(done+'/'+WLEN(w),cx+4,cy+48,done===WLEN(w)?'#ffd84a':'#d6cde8');ctx.drawImage(SPR.medalMini,cx+40,cy+47);txt(mg+'/'+mt,cx+72,cy+48,mg===mt?'#ffd84a':'#d6cde8',1,2);}
  txt(padActive&&padCfg?bName(padCfg.jump)+': PLAY   '+SELN[padFamily]+': TITLE':isTouch()?'TAP TO PLAY   ARROWS: CHOOSE':'ENTER: PLAY   ESC: TITLE',W/2,215,'#b07cf0',1,1);}
@@ -897,11 +899,12 @@ function step(){frame++;pollPad();
    else{p.vx=1.2;p.dir=1;p.vy=Math.min(p.vy+0.38,5);p.x+=p.vx;collideX(p);const pb=p.y+p.h;p.y+=p.vy;p.on=collideY(p,pb)===1;if(p.on)p.anim+=0.13;if(p.x>LW*16-p.w)p.x=LW*16-p.w;}
    updParts();updCam();
    if(timeLeft>0&&timer<220){const n=Math.min(timeLeft,4);timeLeft-=n;score+=n*10;if(frame%3===0)tone(1400,0.03,'square',0.04);}
-   if(--timer<=0){save.cleared=Math.max(save.cleared,cur+1);saveGame();state='map';mapNode=Math.min(cur+1,maxNode());setMapPos();playMusic('map');checkSecret();}break;}
+   if(--timer<=0){save.cleared=Math.max(save.cleared,cur+1);saveGame();state='map';mapNode=Math.min(cur+1,maxNode());setMapPos();playMusic('map');checkSecret();if(DEMO&&cur===6){state='demoend';timer=0;SFX.win();}}break;}
   case 'gameover':if(--timer<=0||(timer<120&&(pressed.start||pressed.jump))){lives=5;score=0;gems=0;power=0;state='map';playMusic('map');}break;
   case 'worlds':stepWorlds();break;
   case 'secretopen':timer++;if(timer>60&&(pressed.start||pressed.jump)){save.secretSeen=true;saveGame();state='worlds';worldSel=SW;SFX.oneup();}break;
-  case 'ending':stepEnding();break;}
+  case 'ending':stepEnding();break;
+  case 'demoend':timer++;if(timer>60&&(pressed.start||pressed.jump)){state='map';SFX.pause();}break;}
  for(const k in pressed)pressed[k]=false;}
 function render(){ctx.imageSmoothingEnabled=false;
  switch(state){
@@ -915,6 +918,7 @@ function render(){ctx.imageSmoothingEnabled=false;
   case 'gameover':drawCenter([['GAME OVER',96,'#e0457b',3],['BARON BRAMBLE LAUGHS...',130,'#d6cde8',1]]);break;
   case 'worlds':drawWorlds();break;
   case 'secretopen':drawCenter([['ALL MEDALS FOUND!',50,'#ffd84a',2],['A SECRET WORLD HAS OPENED:',90,'#ffffff',1],['STARLIGHT SUMMIT',104,'#ff8ad8',2],['8 NEW LEVELS. NO BOSSES. JUST YOU AND THE STARS.',134,'#d6cde8',1]]);if(timer>60&&(frame>>5)%2===0)txt(isTouch()?'TAP TO CONTINUE':'PRESS ENTER',W/2,170,'#ffffff',1,1);{const im=PSETS[3+((frame>>3)%3)].b_jump[0];ctx.drawImage(im,W/2-8,180-Math.abs(Math.sin(frame*0.08))*10);}break;
+  case 'demoend':drawCenter([['WORLD 1 CLEAR!',44,'#ffd84a',2],['THANKS FOR PLAYING THE DEMO!',76,'#ffffff',1],['THE FULL GAME HAS 8 WORLDS, 8 BOSSES',100,'#d6cde8',1],['AND 56 LEVELS. DOWNLOAD IT FOR',110,'#d6cde8',1],['WINDOWS, LINUX AND ANDROID!',120,'#d6cde8',1]]);{const im=PSETS[3+((frame>>3)%3)].b_jump[0];ctx.drawImage(im,W/2-8,168-Math.abs(Math.sin(frame*0.08))*10);}if(timer>60&&(frame>>5)%2===0)txt(isTouch()?'TAP TO CONTINUE':'PRESS ENTER',W/2,150,'#ffffff',1,1);break;
   case 'ending':drawEnding();break;}}
 SPR.shellF=SPR.shell.map(flipH);const flipFire=SPR.fire.map(flipH);
 let last=performance.now(),acc=0;

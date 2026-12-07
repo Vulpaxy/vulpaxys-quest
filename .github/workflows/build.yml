@@ -87,8 +87,21 @@ jobs:
             Vulpaxys-Quest-playstore.aab
           if-no-files-found: ignore
 
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: In-browser demo (World 1 only)
+        run: |
+          node scripts/build-web.js
+          cd web && zip ../Vulpaxys-Quest-web-demo.zip index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-web
+          path: Vulpaxys-Quest-web-demo.zip
+
   release:
-    needs: [build, android]
+    needs: [build, android, web]
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
@@ -103,3 +116,4 @@ jobs:
             out/*.AppImage
             out/*.tar.gz
             out/*.apk
+            out/*.zip
