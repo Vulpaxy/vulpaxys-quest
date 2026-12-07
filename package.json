@@ -1,7 +1,7 @@
 {
   "name": "vulpaxys-quest",
   "productName": "Vulpaxy's Quest",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "A pixel-art platformer: 8 worlds, 56 levels, one purple hat.",
   "main": "main.js",
   "author": "Vulpaxy",
@@ -17,8 +17,10 @@
     "artifactName": "Vulpaxys-Quest-${version}-${os}-${arch}.${ext}",
     "files": [
       "main.js",
+      "preload.js",
       "index.html",
-      "build/icon.png"
+      "build/icon.png",
+      "node_modules/@kmamal/sdl/**"
     ],
     "directories": {
       "output": "dist"
