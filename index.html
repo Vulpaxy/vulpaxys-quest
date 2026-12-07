@@ -249,17 +249,38 @@ function sched(){if(!song||!AC)return;while(mNext<AC.currentTime+0.15){const f=s
 
 // ================= input =================
 const keys={},pressed={};let pad={},padPrev={};
-const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyZ:'jump',Space:'jump',KeyK:'jump',KeyX:'run',ShiftLeft:'run',ShiftRight:'run',KeyJ:'run',KeyC:'spin',KeyL:'spin',Enter:'start',KeyP:'start',Escape:'back',Backspace:'back',KeyM:'mute'};
+const KDEF={left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],up:['ArrowUp','KeyW'],down:['ArrowDown','KeyS'],jump:['KeyZ','Space','KeyK'],spin:['KeyC','KeyL'],run:['KeyX','ShiftLeft','ShiftRight','KeyJ'],start:['Enter','KeyP'],back:['Escape','Backspace'],mute:['KeyM']};
+let KB=JSON.parse(JSON.stringify(KDEF));try{const sv=JSON.parse(localStorage.getItem('vulpaxy_keys')||'null');if(sv)for(const a in KDEF)if(Array.isArray(sv[a])&&sv[a].length)KB[a]=sv[a];}catch(e){}
+let KM={};function buildKM(){KM={};for(const a in KB)for(const c of KB[a])KM[c]=a;}buildKM();
+const kName=c=>!c?'-':(c.startsWith('Arrow')?c.slice(5):c.replace(/^(Key|Digit|Numpad)/,'').replace(/(Left|Right)$/,'')).toUpperCase().slice(0,9)||'?';
+const CTL_ACTS=[['left','LEFT'],['right','RIGHT'],['up','UP / DOOR'],['down','DOWN'],['jump','JUMP'],['spin','SPIN JUMP'],['run','RUN / THROW'],['start','PAUSE / OK']];
+const ctl={sel:0,wait:null,cool:0,ret:'title'};
+function saveCtl(){try{localStorage.setItem('vulpaxy_keys',JSON.stringify(KB));if(padCfg)localStorage.setItem('vulpaxy_pad',JSON.stringify(padCfg));}catch(e){}}
+function bindKey(a,c){const old=KB[a][0];for(const b in KB)if(b!==a&&KB[b].includes(c)){KB[b]=KB[b].filter(x=>x!==c);if(!KB[b].length)KB[b]=[old];}KB[a]=[c];buildKM();saveCtl();}
+function pmap(){if(!padCfg.map)padCfg.map={jump:[padCfg.jump],spin:[padCfg.spin],run:[0,1,2,3,4,5,6,7].filter(i=>i!==padCfg.jump&&i!==padCfg.spin),start:[9]};return padCfg.map;}
+function bindPad(a,i){const m=pmap(),old=m[a][0];for(const b in m)if(b!==a&&m[b].includes(i)){m[b]=m[b].filter(x=>x!==i);if(!m[b].length&&old!==undefined)m[b]=[old];}m[a]=[i];padCfg.jump=m.jump[0];padCfg.spin=m.spin[0];saveCtl();}
+function openControls(){ctl.ret=state;ctl.sel=0;ctl.wait=null;ctl.cool=6;state='controls';SFX.pause();}
+function stepControls(){if(ctl.cool>0){ctl.cool--;return;}if(ctl.wait)return;const n=CTL_ACTS.length+2;
+ if(pressed.up)ctl.sel=(ctl.sel+n-1)%n;if(pressed.down)ctl.sel=(ctl.sel+1)%n;
+ if(pressed.back){state=ctl.ret;SFX.pause();return;}
+ if(pressed.jump||pressed.start){if(ctl.sel<CTL_ACTS.length){ctl.wait=CTL_ACTS[ctl.sel][0];}else if(ctl.sel===CTL_ACTS.length){KB=JSON.parse(JSON.stringify(KDEF));buildKM();if(padCfg)delete padCfg.map;saveCtl();SFX.check();}else{state=ctl.ret;SFX.pause();}}}
+function drawControls(){drawCenter([['CONTROLS',10,'#ffd84a',2]]);const pd=!!(padCfg&&padActive);txt('ACTION',14,30,'#b07cf0');txt('KEYBOARD',124,30,'#b07cf0',1,1);txt('CONTROLLER',204,30,'#b07cf0',1,1);
+ CTL_ACTS.forEach(([a,l],i)=>{const y=44+i*12,on=ctl.sel===i,w=ctl.wait===a;if(on){ctx.fillStyle='#3a2458';ctx.fillRect(4,y-3,W-8,11);}txt((on?'> ':'  ')+l,8,y,on?'#ffd84a':'#ffffff');
+  txt(w?'PRESS...':kName(KB[a][0])+(KB[a].length>1?' +':''),124,y,w?'#ff8ad8':'#ffffff',1,1);
+  let pv='-';if(i<4)pv='STICK/DPAD';else if(padCfg){const m=pmap()[a];pv=w?'PRESS...':m.length>2?'OTHER BTNS':m.map(bName).join(' ');}else pv='NOT SET';txt(pv,204,y,w&&i>=4?'#ff8ad8':pd?'#ffffff':'#8f86a3',1,1);});
+ const y2=44+CTL_ACTS.length*12+6;['RESET TO DEFAULT','DONE'].forEach((l,j)=>{const on=ctl.sel===CTL_ACTS.length+j;txt((on?'> ':'')+l,W/2,y2+j*12,on?'#ffd84a':'#d6cde8',1,1);});
+ txt(ctl.wait?'PRESS A KEY OR BUTTON.  ESC: CANCEL':'UP/DOWN: CHOOSE   JUMP: CHANGE   ESC: BACK',W/2,210,'#b07cf0',1,1);}
+addEventListener('keydown',e=>{if(state!=='controls'||!ctl.wait)return;e.preventDefault();e.stopImmediatePropagation();if(e.code!=='Escape')bindKey(ctl.wait,e.code);ctl.wait=null;ctl.cool=8;for(const k in keys)keys[k]=false;},true);
 addEventListener('keydown',e=>{const k=KM[e.code];initAudio();padActive=false;if(!k)return;e.preventDefault();if(!e.repeat)pressed[k]=true;keys[k]=true;});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 addEventListener('pointerdown',()=>initAudio());
 let padCfg=null;try{padCfg=JSON.parse(localStorage.getItem('vulpaxy_pad')||'null');}catch(e){}
 let padFamily='xbox',padActive=false,padRawPrev=[],padReturn='title';
-const BTN={xbox:['A','B','X','Y'],ps:['CROSS','CIRCLE','SQUARE','TRIANGLE'],nintendo:['B','A','Y','X']},STARTN={xbox:'MENU',ps:'OPTIONS',nintendo:'PLUS'},SELN={xbox:'VIEW',ps:'CREATE',nintendo:'MINUS'};
+const BTN={xbox:['A','B','X','Y','LB','RB','LT','RT','VIEW','MENU','LS','RS'],ps:['CROSS','CIRCLE','SQUARE','TRIANGLE','L1','R1','L2','R2','CREATE','OPTIONS','L3','R3'],nintendo:['B','A','Y','X','L','R','ZL','ZR','MINUS','PLUS','LS','RS']},STARTN={xbox:'MENU',ps:'OPTIONS',nintendo:'PLUS'},SELN={xbox:'VIEW',ps:'CREATE',nintendo:'MINUS'};
 function famOf(id){id=(id||'').toLowerCase();if(/xbox|045e|xinput/.test(id))return 'xbox';if(/057e|nintendo|pro controller|joy-con/.test(id))return 'nintendo';if(/054c|playstation|dualsense|dualshock|wireless controller|ps[345] controller/.test(id))return 'ps';return 'xbox';}
 const bName=i=>BTN[padFamily][i]||('BUTTON '+i);
-function padLines(){if(!padCfg)return[];const others=[0,1,2,3].filter(i=>i!==padCfg.jump&&i!==padCfg.spin).map(bName).join(' / ');return[['MOVE','STICK OR D-PAD'],['JUMP',bName(padCfg.jump)],['SPIN JUMP',bName(padCfg.spin)],['RUN, THROW, HOLD',others],['PAUSE',STARTN[padFamily]],['REMAP CONTROLLER',SELN[padFamily]+' ON TITLE']];}
+function padLines(){if(!padCfg)return[];const m=pmap(),nm=a=>m[a].filter(i=>i<4||m[a].length<3).map(bName).join(' / ');return[['MOVE','STICK OR D-PAD'],['JUMP',nm('jump')],['SPIN JUMP',nm('spin')],['RUN, THROW, HOLD',nm('run')],['PAUSE',nm('start')],['REMAP CONTROLLER',SELN[padFamily]+' ON TITLE']];}
 function drawPadLines(y,cx=W/2){for(const[a,b]of padLines()){txt(a,cx-6,y,'#d6cde8',1,2);txt(b,cx+6,y,'#ffd84a',1,0);y+=10;}}
 function beginPadSetup(){if(state==='padsetup'||state==='padinfo')return;padReturn=state==='play'?'pause':state;if(state==='play')stopMusic();padCfg=null;state='padsetup';timer=0;}
 let padIdx=-1,nativePads=[];if(window.vqNativePad)window.vqNativePad.onState(st=>{nativePads=st.map((p,i)=>({index:100+i,id:p.name+' (SDL)',mapping:'standard',connected:true,buttons:p.buttons.map(x=>({pressed:x})),axes:p.axes}));});
@@ -270,7 +291,8 @@ function pollPad(){const list=(navigator.getGamepads?[...navigator.getGamepads()
  if(gp){padFamily=famOf(gp.id);if(padCfg&&padCfg.fam!==padFamily)padCfg=null;const raw=gp.buttons.map(x=>!!(x&&x.pressed));let ax=gp.axes[0]||0,ay=gp.axes[1]||0;
   if(gp.mapping!=='standard'&&gp.axes.length>9){const h=gp.axes[9];if(Math.abs(h)<=1.05){if(h<-0.5||h>0.9)ay=-1;else if(h>-0.3&&h<0.6)ay=1;if(h>-0.8&&h<-0.05)ax=1;else if(h>0.3)ax=-1;}}const any=raw.some(Boolean)||Math.abs(ax)>0.5||Math.abs(ay)>0.5;if(any){padActive=true;initAudio();if(document.body.classList.contains('touch')){document.body.classList.remove('touch');for(const k in tkeys)tkeys[k]=false;fit();}}
   if(!padCfg){if(any&&state!=='padsetup')beginPadSetup();if(state==='padsetup'&&timer>20){for(let i=0;i<Math.min(raw.length,12);i++)if(raw[i]&&!padRawPrev[i]){padCfg={jump:i,spin:i===0?1:i===1?0:i===2?0:i===3?1:i^1,fam:padFamily};try{localStorage.setItem('vulpaxy_pad',JSON.stringify(padCfg));}catch(e){}state='padinfo';timer=0;SFX.check();}}padRawPrev=raw;pad={};padPrev={};return;}
-  const b=i=>!!raw[i];s.left=ax<-0.4||b(14);s.right=ax>0.4||b(15);s.up=ay<-0.5||b(12);s.down=ay>0.5||b(13);s.jump=b(padCfg.jump);s.spin=b(padCfg.spin);s.run=[0,1,2,3,4,5,6,7].some(i=>i!==padCfg.jump&&i!==padCfg.spin&&b(i));s.start=b(9);s.back=b(8);
+  if(state==='controls'&&ctl.wait){for(let i=0;i<Math.min(raw.length,12);i++)if(raw[i]&&!padRawPrev[i]){if(i!==8&&CTL_ACTS.findIndex(x=>x[0]===ctl.wait)>=4)bindPad(ctl.wait,i);ctl.wait=null;ctl.cool=8;break;}padRawPrev=raw;pad={};padPrev={};return;}
+  const b=i=>!!raw[i];s.left=ax<-0.4||b(14);s.right=ax>0.4||b(15);s.up=ay<-0.5||b(12);s.down=ay>0.5||b(13);const m=pmap();s.jump=m.jump.some(b);s.spin=m.spin.some(b);s.run=m.run.some(b);s.start=m.start.some(b);s.back=b(8);
   for(const k in s)if(s[k]&&!padPrev[k])pressed[k]=true;padRawPrev=raw;}
  pad=s;padPrev=s;}
 const inp=k=>!!(keys[k]||pad[k]||tkeys[k]);
@@ -841,7 +863,7 @@ function drawTitle(){titleX+=0.6;const th=THEMES.grass;drawBG(th,titleX);TL=tile
  txt('A PIXEL PLATFORM ADVENTURE',W/2,82,'#d6cde8',1,1);if(DEMO)txt('DEMO - WORLD 1',W/2,90,'#ffd84a',1,1);
  const padUI=padActive&&padCfg;const im=PSETS[0].b_stand[0];ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,padUI?14:W/2-16,192-48,32,48);ctx.restore();
  const gx=(frame*0.5)%(W+64)-32;blit(SPR.grump[(frame>>3)&1],W-gx,176);
- if((frame>>5)%2===0)txt(padActive&&padCfg?'PRESS '+STARTN[padFamily]+' OR '+bName(padCfg.jump):document.body.classList.contains('touch')?'TAP TO START':'PRESS ENTER',W/2,118,'#ffffff',1,1);
+ if((frame>>5)%2===0)txt(padActive&&padCfg?'PRESS '+STARTN[padFamily]+' OR '+bName(padCfg.jump):document.body.classList.contains('touch')?'TAP TO START':'PRESS '+kName(KB.start[0]),W/2,118,'#ffffff',1,1);if(!isTouch())txt('DOWN: CONTROLS',W/2,106,'#b07cf0',1,1);
  if(padUI){ctx.fillStyle='rgba(20,10,34,0.6)';ctx.fillRect(54,140,196,64);drawPadLines(144,140);}
  txt('HI! SAVE LILAC ISLE FROM BARON BRAMBLE',W/2,132,'#ffffff',1,1);}
 const isTouch=()=>document.body.classList.contains('touch');
@@ -904,11 +926,12 @@ function step(){frame++;pollPad();
  switch(state){
   case 'padsetup':timer++;break;
   case 'padinfo':timer++;if(timer>40&&(pressed.jump||pressed.start)){state=padReturn;if(state==='pause')SFX.pause();}break;
-  case 'title':if(pressed.back&&padActive){beginPadSetup();break;}if(pressed.start||pressed.jump){state='worlds';worldSel=wOf(maxNode());playMusic('map');SFX.pause();checkSecret();}break;
+  case 'controls':stepControls();break;
+  case 'title':if(pressed.back&&padActive){beginPadSetup();break;}if(pressed.down&&!isTouch()){openControls();break;}if(pressed.start||pressed.jump){state='worlds';worldSel=wOf(maxNode());playMusic('map');SFX.pause();checkSecret();}break;
   case 'map':stepMap();break;
   case 'intro':if(--timer<=0)startLevel(mapNode);break;
   case 'play':stepPlay();break;
-  case 'pause':if(pressed.start){state='play';SFX.pause();playMusic(lockX!==null&&!bossDown?'boss':TH.music);}else if(pressed.back){state='map';playMusic('map');}break;
+  case 'pause':if(pressed.start){state='play';SFX.pause();playMusic(lockX!==null&&!bossDown?'boss':TH.music);}else if(pressed.back){state='map';playMusic('map');}else if(pressed.down&&!isTouch())openControls();break;
   case 'dying':{const p=P;timer--;if(timer<140){p.vy+=0.25;p.y+=p.vy;}updParts();if(timer<=0){lives--;if(lives<=0){state='gameover';timer=200;}else{state='intro';timer=110;}}break;}
   case 'clear':{const p=P;
    if(p.pole){const g=p.pole;p.on=false;p.dir=1;if(p.y+p.h<g.bottom)p.y=Math.min(p.y+2,g.bottom-p.h);g.flagY=Math.min(g.flagY+2,g.bottom-14);if(p.y+p.h>=g.bottom&&g.flagY>=g.bottom-14&&timer<260){p.pole=null;p.x=g.x+16;p.vy=-2;}}
@@ -925,10 +948,11 @@ function step(){frame++;pollPad();
 function render(){ctx.imageSmoothingEnabled=false;
  switch(state){
   case 'title':drawTitle();break;
+  case 'controls':drawControls();break;
   case 'map':drawMap();break;
   case 'intro':{const lv=LV[mapNode];drawCenter([['WORLD '+lvLabel(mapNode),70,'#b07cf0',1],[lv.name,82,'#ffd84a',2],['X '+String(lives).padStart(2,'0'),130,'#ffffff',1]]);const im=PSETS[0].s_stand[0];ctx.drawImage(im,W/2-30,122);break;}
   case 'play':case 'dying':case 'clear':renderLevel();if(state==='clear'&&timer<270)txt(cur===LAST?'SECRET WORLD CLEAR!':P&&P.worldClear?'WORLD '+(wOf(cur)+1)+' CLEAR!':'LEVEL CLEAR!',W/2,70,'#ffd84a',2,1);break;
-  case 'pause':renderLevel();ctx.fillStyle='rgba(20,10,34,0.6)';ctx.fillRect(0,0,W,H);txt('PAUSED',W/2,90,'#ffd84a',2,1);if(padActive&&padCfg){txt(STARTN[padFamily]+': RESUME   '+SELN[padFamily]+': MAP',W/2,110,'#ffffff',1,1);drawPadLines(126);}else{txt('ENTER: RESUME',W/2,112,'#ffffff',1,1);txt('ESC: BACK TO MAP',W/2,122,'#ffffff',1,1);}break;
+  case 'pause':renderLevel();ctx.fillStyle='rgba(20,10,34,0.6)';ctx.fillRect(0,0,W,H);txt('PAUSED',W/2,90,'#ffd84a',2,1);if(padActive&&padCfg){txt(STARTN[padFamily]+': RESUME   '+SELN[padFamily]+': MAP',W/2,110,'#ffffff',1,1);drawPadLines(126);}else{txt('ENTER: RESUME',W/2,112,'#ffffff',1,1);txt('ESC: BACK TO MAP',W/2,122,'#ffffff',1,1);}if(!isTouch())txt('DOWN: CONTROLS',W/2,padActive&&padCfg?190:134,'#b07cf0',1,1);break;
   case 'padsetup':{drawCenter([['CONTROLLER FOUND!',56,'#ffd84a',2],['PRESS THE BUTTON YOU WANT FOR JUMP',96,'#ffffff',1],['XBOX: A     PLAYSTATION: CROSS',116,'#d6cde8',1],['NINTENDO SWITCH: A',126,'#d6cde8',1],['THIS TELLS THE GAME YOUR BUTTON LAYOUT',150,'#b07cf0',1]]);const im=PSETS[0].b_jump[0];ctx.drawImage(im,W/2-8,166);break;}
   case 'padinfo':drawCenter([['CONTROLLER READY',40,'#ffd84a',2],[(padFamily==='ps'?'PLAYSTATION':padFamily==='nintendo'?'NINTENDO':'XBOX-STYLE')+' LAYOUT',62,'#b07cf0',1]]);drawPadLines(84);if(timer>40&&(frame>>5)%2===0)txt('PRESS '+bName(padCfg.jump)+' TO CONTINUE',W/2,160,'#ffffff',1,1);break;
   case 'gameover':drawCenter([['GAME OVER',96,'#e0457b',3],['BARON BRAMBLE LAUGHS...',130,'#d6cde8',1]]);break;

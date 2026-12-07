@@ -141,6 +141,7 @@ Every world has 6 levels and a castle with a boss. Pick any world you've reached
 | Duck | Down | Down | Joystick down |
 | Pause | Enter | Start / Options / + | II |
 | World select (from the map) | Esc | Select / View / − | Tap the map's top bar |
+| Remap controls (title or pause) | Down | D-pad down | — |
 | Music on/off | M | | |
 | Full screen (desktop) | F11 | | |
 
