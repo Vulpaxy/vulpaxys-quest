@@ -493,7 +493,7 @@ level('BRAMBLE KEEP','castle',216,b=>{
  b.g(125,150);b.t(128,11,'s');b.t(131,11,'k');b.t(135,11,'g');b.t(140,10,'n');b.t(140,11,'S');b.t(145,8,'S');b.set(145,8,'r');
  b.r(151,12,160,13,'L');b.t(153,11,'v');b.t(158,8,'==');
  b.g(161,190);b.t(168,10,'SSS');b.t(169,7,'G');b.t(176,2,'x');b.t(180,2,'x');b.t(184,11,'s');
- b.g(191,202);b.r(203,12,211,13,'L');b.r(203,11,211,11,'=');b.g(212,215);b.r(215,2,215,11,'S');b.t(209,10,'o');
+ b.g(191,202);b.r(203,12,211,13,'L');b.r(203,11,211,11,'=');b.set(202,11,'S');b.g(212,215);b.r(212,11,214,11,'S');b.r(215,2,215,11,'S');b.t(209,10,'o');
 });
 for(let i=0;i<56;i++){const s=i%7,nm=WORLDS[i/7|0].names[s];LV.push(HAND[nm]?Object.assign({},HAND[nm],{type:s===6?'castle':'hand'}):genDef(i));}
 LV[55].arena=200;
@@ -543,7 +543,7 @@ function startLevel(i){cur=i;const def=LV[i];const L=makeLevel(def);grid=L.grid;
  ents=[];parts=[];bumps=[];cannons=[];lockX=null;bossDown=0;medalIdx=0;shake=0;startPos={x:34,y:192};
  for(let y=0;y<14;y++)for(let x=0;x<LW;x++)if(grid[y][x]==='n')cannons.push({x,y,t:90+((x*37)%60)});
  for(const d of L.ents)spawnDef(d);
- if(i===FINAL)ents.push({k:'axe',x:213*16,y:8*16,w:16,h:48,cut:-1});
+ if(i===FINAL)ents.push({k:'axe',x:213*16,y:130,w:16,h:62,cut:-1});
  const sp=(checkpoint&&checkpoint.lvl===i)?checkpoint:startPos;
  P={x:sp.x,y:sp.y-14,w:12,h:14,vx:0,vy:0,dir:1,on:false,ride:null,spin:false,duck:false,carry:null,hurtT:0,starT:0,anim:0,dead:false,combo:0,glide:false,prevBottom:0,flash:0};
  if(power>0){P.y-=10;P.h=24;}
@@ -695,7 +695,7 @@ function updEnt(e){
      {if(e.cut){e.vx=0;bossGround(e);break;}const spd=0.6+0.4*rage;
       if(e.t%(130-rage*20)===60){ents.push({k:'haz',type:'fire',x:ec+tw*14-9,y:e.y+4,w:16,h:8,vx:tw*(2+rage*0.3),ty:p.y+(p.h>14?6:2),t:0});SFX.boss();}
       const hc=e.t%220;if(hc>=120&&hc<=180&&hc%(30-rage*4)===0){ents.push({k:'haz',type:'hammer',x:ec-6,y:e.y-6,w:10,h:10,vx:tw*(0.8+Math.random()*1.8),vy:-5.5-Math.random(),t:0});SFX.shoot();}
-      if(e.on){e.vx=tw*spd;if(e.t%150===0){e.vy=-6.5;e.on=false;}if(e.t%240===120&&cnt('grump')<2)ents.push({k:'en',type:'grump',x:e.x+7,y:e.y,w:14,h:14,vx:e.vx<0?-0.7:0.7,vy:-4,t:0});}bossGround(e);if(e.bridge&&!e.cut)e.x=clamp(e.x,203*16,212*16-e.w);e.dir=e.vx<0?-1:1;}
+      if(e.on){if(e.bridge){if(!e.pd)e.pd=-1;if(e.x<=203*16+2)e.pd=1;else if(e.x>=212*16-e.w-2)e.pd=-1;e.vx=e.pd*spd;}else e.vx=tw*spd;if(e.t%150===0){e.vy=-6.5;e.on=false;}if(e.t%240===120&&cnt('grump')<2)ents.push({k:'en',type:'grump',x:e.x+7,y:e.y,w:14,h:14,vx:e.vx<0?-0.7:0.7,vy:-4,t:0});}bossGround(e);if(e.bridge&&!e.cut)e.x=clamp(e.x,203*16,212*16-e.w);e.dir=e.bridge?tw:e.vx<0?-1:1;}
    }break;}
   case 'ball':e.vy+=0.2;e.x+=e.vx;e.y+=e.vy;if(e.y+e.h>=192){puff(e.x-3,e.y-3);e.dead=true;}if(e.x<cam.x-32||e.x>cam.x+W+32)e.dead=true;break;
  }
@@ -738,7 +738,7 @@ function updCam(){const p=P;const target=p.x+p.w/2-W/2+p.dir*20;cam.x+=(target-c
  if(ARENA!==null&&lockX===null&&p.x>(ARENA+1)*16)lockX=ARENA*16;
  cam.x=clamp(cam.x,lockX!==null?lockX:0,LW*16-W);if(shake>0)shake--;}
 
-function stepAxe(){const a=ents.find(e=>e.k==='axe');if(!a)return;const b=ents.find(e=>e.type==='boss'&&e.bridge);
+function stepAxe(){const a=ents.find(e=>e.k==='axe');if(!a)return;if(lockX!==null)for(const o of ents)if(o.type==='grump'&&!o.dying&&(o.x+o.w<lockX||o.y>224))o.dead=true;const b=ents.find(e=>e.type==='boss'&&e.bridge);
  if(a.cut<0){if(P&&ov(P,a)){a.cut=0;SFX.check();stopMusic();if(b){b.cut=true;b.vx=0;}for(const o of ents)if(o.k==='haz')o.dead=true;}return;}
  a.cut++;const tx=211-((a.cut/5)|0);if(a.cut%5===0&&tx>=202){grid[11][tx+1]='.';SFX.thud();puff(tx*16+16,176);}
  if(b&&!b.dying){if(b.y>200){b.hp=1;b.inv=0;hitBoss(b);}else if(!b.on){b.vx=0;}}
@@ -820,7 +820,7 @@ function drawHUD(){ctx.fillStyle='rgba(20,10,34,0.55)';ctx.fillRect(0,0,W,19);
  txt('TIME',204,3,'#ffd84a');txt(String(Math.max(0,timeLeft)).padStart(3,'0'),204,11,timeLeft<=100&&(frame>>4)%2?'#ff6a6a':'#ffffff');
  if(state==='play'&&P&&P.starT>0){}}
 const medalCounts={};function countMedals(i){if(medalCounts[i]===undefined){medalCounts[i]=makeLevel(LV[i]).ents.filter(e=>e.c==='G').length;}return medalCounts[i];}
-function drawAxe(a){if(a.cut>=0)return;const x=a.x,y=a.y+18+Math.round(Math.sin(frame/12));ctx.fillStyle='#6a4628';ctx.fillRect(x+7,y,3,28);ctx.fillStyle='#3a2616';ctx.fillRect(x+7,y+26,3,2);
+function drawAxe(a){if(a.cut>=0)return;const x=a.x,y=a.y+18;ctx.fillStyle='#6a4628';ctx.fillRect(x+7,y,3,28);ctx.fillStyle='#3a2616';ctx.fillRect(x+7,y+26,3,2);
  ctx.fillStyle='#c8ccd8';ctx.fillRect(x+1,y+1,7,10);ctx.fillRect(x,y+3,2,6);ctx.fillStyle='#ffffff';ctx.fillRect(x+1,y+2,2,8);ctx.fillStyle='#8a8ea0';ctx.fillRect(x+6,y+1,2,10);}
 function renderLevel(){const sx=shake>0?((frame%2)?2:-2):0,sy=shake>0?((frame>>1)%2?1:-1):0,cx=Math.round(cam.x);
  drawBG(TH,cx);ctx.save();ctx.translate(-cx+sx,sy);
