@@ -134,13 +134,13 @@ Every world has 6 levels and a castle with a boss. Pick any world you've reached
 
 | Action | Keyboard | Controller | Touch |
 |---|---|---|---|
-| Move | Arrows / WASD | Stick or D-pad | ◀ ▶ |
+| Move | Arrows / WASD | Stick or D-pad | Joystick (left side of the screen) |
 | Jump | Z / Space | The button you choose at setup (A on Xbox and Switch, Cross on PlayStation) | JUMP |
 | Spin jump | C | The other bottom/right face button | SPIN |
 | Run · throw sparks · hold shells | X / Shift | Either top/left face button or triggers | RUN |
-| Duck | Down | Down | ▼ |
+| Duck | Down | Down | Joystick down |
 | Pause | Enter | Start / Options / + | II |
-| World select (from the map) | Esc | Select / View / − | |
+| World select (from the map) | Esc | Select / View / − | Tap the map's top bar |
 | Music on/off | M | | |
 | Full screen (desktop) | F11 | | |
 

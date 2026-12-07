@@ -22,14 +22,18 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;borde
 body.touch #touch{display:block}body.touch #help{display:none}
 .tb{pointer-events:auto;position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(125,60,200,.35);border:3px solid rgba(255,255,255,.35);color:#fff;font:700 15px ui-monospace,monospace;transition:background .05s}
 .tb.on{background:rgba(255,216,74,.55)}
-#tL{left:max(16px,env(safe-area-inset-left));bottom:28px;width:76px;height:76px}#tR{left:calc(max(16px,env(safe-area-inset-left)) + 92px);bottom:28px;width:76px;height:76px}#tD{left:calc(max(16px,env(safe-area-inset-left)) + 46px);bottom:112px;width:60px;height:60px}
+#stickZone{pointer-events:auto;position:absolute;left:0;bottom:0;width:45%;height:65%}
+#stickBase{position:absolute;left:calc(max(16px,env(safe-area-inset-left)) + 76px);top:calc(100% - 100px);width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(125,60,200,.28);border:3px solid rgba(255,255,255,.3);pointer-events:none;opacity:.7}
+#stickBase.on{opacity:1;background:rgba(125,60,200,.4)}
+#stickKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.6)}
+#stickBase.on #stickKnob{background:rgba(255,216,74,.6)}
 #tJ{right:max(16px,env(safe-area-inset-right));bottom:24px;width:84px;height:84px}#tS{right:calc(max(16px,env(safe-area-inset-right)) + 96px);bottom:70px;width:64px;height:64px}#tX{right:calc(max(16px,env(safe-area-inset-right)) + 20px);bottom:124px;width:64px;height:64px}
 #tP{right:max(12px,env(safe-area-inset-right));top:12px;width:46px;height:46px;font-size:12px;border-radius:12px}
 </style>
 </head>
 <body>
 <canvas id="c" width="256" height="224"></canvas>
-<div id="touch"><div class="tb" id="tL" data-k="left">&#9664;</div><div class="tb" id="tR" data-k="right">&#9654;</div><div class="tb" id="tD" data-k="down">&#9660;</div><div class="tb" id="tS" data-k="spin">SPIN</div><div class="tb" id="tX" data-k="run">RUN</div><div class="tb" id="tJ" data-k="jump">JUMP</div><div class="tb" id="tP" data-k="start">II</div></div>
+<div id="touch"><div id="stickZone"></div><div id="stickBase"><div id="stickKnob"></div></div><div class="tb" id="tS" data-k="spin">SPIN</div><div class="tb" id="tX" data-k="run">RUN</div><div class="tb" id="tJ" data-k="jump">JUMP</div><div class="tb" id="tP" data-k="start">II</div></div>
 <div id="help"><b>Arrows/WASD</b> move · <b>Z/Space</b> jump · <b>X/Shift</b> run, throw sparks, hold shells · <b>C</b> spin jump · <b>Enter</b> start/pause · <b>M</b> music</div>
 <script>
 {
@@ -273,9 +277,18 @@ const inp=k=>!!(keys[k]||pad[k]||tkeys[k]);
 const tkeys={};let touchOn=false;
 function enableTouch(){if(!document.body.classList.contains('touch')){document.body.classList.add('touch');fit();}touchOn=true;}
 if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)enableTouch();
-function touchScan(e){enableTouch();initAudio();const now={};const onBtn=t=>{const el=document.elementFromPoint(t.clientX,t.clientY);return el&&el.closest&&el.closest('.tb');};for(const t of e.touches){const b=onBtn(t);if(b)now[b.dataset.k]=true;}
+let stick=null;const TKEYS=['left','right','up','down','spin','run','jump','start'];
+function drawStick(dx,dy){const base=document.getElementById('stickBase'),knob=document.getElementById('stickKnob');if(!base)return;
+ if(stick){base.classList.add('on');base.style.left=stick.ox+'px';base.style.top=stick.oy+'px';const d=Math.hypot(dx,dy),m=d>44?44/d:1;knob.style.transform='translate('+Math.round(dx*m)+'px,'+Math.round(dy*m)+'px)';}
+ else{base.classList.remove('on');base.style.left='';base.style.top='';knob.style.transform='';}}
+function touchScan(e){enableTouch();initAudio();const now={};const onBtn=t=>{const el=document.elementFromPoint(t.clientX,t.clientY);return el&&el.closest&&el.closest('.tb,#stickZone');};
+ if(e.type==='touchstart'&&!stick)for(const t of e.changedTouches){const el=document.elementFromPoint(t.clientX,t.clientY);if(el&&el.closest&&el.closest('#stickZone')){stick={id:t.identifier,ox:t.clientX,oy:t.clientY};break;}}
+ let st=null;if(stick)for(const t of e.touches)if(t.identifier===stick.id)st=t;
+ let dx=0,dy=0;if(stick&&!st)stick=null;else if(st){dx=st.clientX-stick.ox;dy=st.clientY-stick.oy;const ax=Math.abs(dx),ay=Math.abs(dy);if(dx<-16)now.left=true;if(dx>16)now.right=true;if(dy>24&&ay>ax*0.7)now.down=true;if(dy<-24&&ay>ax*0.7)now.up=true;}
+ drawStick(dx,dy);
+ for(const t of e.touches){if(stick&&t.identifier===stick.id)continue;const el=document.elementFromPoint(t.clientX,t.clientY);const b=el&&el.closest&&el.closest('.tb');if(b)now[b.dataset.k]=true;}
  if(e.type==='touchstart'&&(state==='title'||state==='map'||state==='worlds'||state==='ending'||state==='secretopen'||state==='demoend'||state==='gameover'||state==='padinfo'))for(const t of e.changedTouches)if(!onBtn(t)){const r=cv.getBoundingClientRect();if(state==='map'&&t.clientY>=r.top&&t.clientY<r.top+r.height*20/H)pressed.back=true;else pressed.jump=true;}
- for(const b of document.querySelectorAll('.tb')){const k=b.dataset.k;if(now[k]&&!tkeys[k])pressed[k]=true;tkeys[k]=!!now[k];b.classList.toggle('on',!!now[k]);}e.preventDefault();}
+ for(const k of TKEYS){if(now[k]&&!tkeys[k])pressed[k]=true;tkeys[k]=!!now[k];const b=document.querySelector('.tb[data-k="'+k+'"]');if(b)b.classList.toggle('on',!!now[k]);}e.preventDefault();}
 for(const ev of['touchstart','touchmove','touchend','touchcancel'])addEventListener(ev,touchScan,{passive:false});
 
 // ================= levels =================
