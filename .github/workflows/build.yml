@@ -41,6 +41,7 @@ jobs:
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      APK_KS: ${{ secrets.ANDROID_APK_KEYSTORE_B64 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -72,6 +73,7 @@ jobs:
       - run: npx cap sync android
       - name: Test APK (install directly on a phone)
         run: |
+          if [ -n "$APK_KS" ]; then mkdir -p ~/.android && echo "$APK_KS" | base64 -d > ~/.android/debug.keystore; fi
           cd android && chmod +x gradlew && ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../Vulpaxys-Quest-android.apk
       - name: Signed Play Store bundle

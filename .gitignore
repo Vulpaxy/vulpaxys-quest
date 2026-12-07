@@ -7,3 +7,4 @@ zz_test.html
 *.jks
 *.keystore
 web/
+signing/
