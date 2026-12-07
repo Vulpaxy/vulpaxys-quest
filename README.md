@@ -68,14 +68,40 @@ Grabs a <b>Glide Feather</b> and her overalls turn blue. Hold jump while falling
 
 ## Bosses
 
+Every world ends in a castle with its own boss.
+
 <table>
 <tr>
-<td align="center" width="150"><img src="docs/img/knight.png" height="160" alt="Bramble Knight"></td>
-<td><h3>Bramble Knight</h3>Baron Bramble's armored lieutenants guard the castle at the end of worlds 1 to 7. They charge, leap to shake the ground and call in Grumpkins. Stomp their heads to win.</td>
+<td align="center" width="150"><img src="docs/img/boss_queen.png" height="160" alt="Queen Buzz"></td>
+<td><h3>Queen Buzz</h3><i>World 1 · Lilac Isle</i><br>The bee queen of the hills. She hovers out of reach, dives at you and sends her Buzzers after you. Stomp her when she swoops low. Two hits.</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/img/boss_golem.png" height="160" alt="Quartz Golem"></td>
+<td><h3>Quartz Golem</h3><i>World 2 · Crystal Depths</i><br>A lumbering heap of living crystal. When its crystals glow it is covered in spikes, so wait for the glow to fade before you jump on its head. It shakes the cave with big jumps. Two hits.</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/img/boss_scarab.png" height="160" alt="Sun Scarab"></td>
+<td><h3>Sun Scarab</h3><i>World 3 · Sunscorch Dunes</i><br>A golden beetle that paws the sand and then charges across the arena. Jump over it, and stomp it while it is dizzy from hitting the wall. Three hits.</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/img/boss_yeti.png" height="160" alt="Frost Yeti"></td>
+<td><h3>Frost Yeti</h3><i>World 4 · Frostpeak</i><br>A grumpy snow giant that hurls snowballs and hops around on the slippery ice. Three hits.</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/img/boss_hawk.png" height="160" alt="Storm Hawk"></td>
+<td><h3>Storm Hawk</h3><i>World 5 · Cloudtop Kingdom</i><br>Rules the skies above the clouds. It circles high and then swoops across the arena in a long dive. Three hits.</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/img/boss_snapper.png" height="160" alt="Mother Snapper"></td>
+<td><h3>Mother Snapper</h3><i>World 6 · Snapwood Forest</i><br>The biggest Snapper of them all, rooted in place. She spits seeds at you, and her head is only safe to stomp when she lowers it. Three hits.</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/img/boss_toad.png" height="160" alt="Bog Toad"></td>
+<td><h3>Bog Toad</h3><i>World 7 · Moonlit Marsh</i><br>A huge swamp toad that leaps across the arena and lands with a thud. Three hits.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/img/baron.png" height="160" alt="Baron Bramble"></td>
-<td><h3>Baron Bramble</h3>The giant crowned pumpkin king behind it all, waiting in Bramble Keep at the top of the volcano. Takes four stomps, and gets faster with every hit.</td>
+<td><h3>Baron Bramble</h3><i>World 8 · Bramble Volcano</i><br>The giant crowned pumpkin king behind it all, waiting in Bramble Keep at the top of the volcano. He breathes fire, throws bursts of hammers and calls in Grumpkins. Takes four stomps, and gets faster with every hit.</td>
 </tr>
 </table>
 
@@ -102,7 +128,7 @@ Grabs a <b>Glide Feather</b> and her overalls turn blue. Hold jump while falling
 7. **Moonlit Marsh**: a starry night bog
 8. **Bramble Volcano**: lava, crushers and the final showdown
 
-Every world has 6 levels and a castle with a boss.
+Every world has 6 levels and a castle with a boss. Pick any world you've reached from the **world select** screen, and replay any level you've cleared to hunt for the medals you missed. Beat Baron Bramble to see the ending.
 
 ## Controls
 
@@ -114,6 +140,7 @@ Every world has 6 levels and a castle with a boss.
 | Run · throw sparks · hold shells | X / Shift | Either top/left face button or triggers | RUN |
 | Duck | Down | Down | ▼ |
 | Pause | Enter | Start / Options / + | II |
+| World select (from the map) | Esc | Select / View / − | |
 | Music on/off | M | | |
 | Full screen (desktop) | F11 | | |
 
