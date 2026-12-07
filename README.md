@@ -130,6 +130,106 @@ Every world ends in a castle with its own boss.
 
 Every world has 6 levels and a castle with a boss. Pick any world you've reached from the **world select** screen, and replay any level you've cleared to hunt for the medals you missed. Beat Baron Bramble to see the ending.
 
+## Level maps
+
+A full map of every level, as it looks on a fresh save. Click a level to open its map.
+
+<details><summary><b>World 1 · Lilac Isle</b></summary>
+
+- [1-1 Lilac Meadows](docs/maps/00%201-1%20LILAC%20MEADOWS.png)
+- [1-2 Buttercup Hills](docs/maps/01%201-2%20BUTTERCUP%20HILLS.png)
+- [1-3 Mossy Tunnel](docs/maps/02%201-3%20MOSSY%20TUNNEL.png)
+- [1-4 Breezy Bridges](docs/maps/03%201-4%20BREEZY%20BRIDGES.png)
+- [1-5 Petal Plains](docs/maps/04%201-5%20PETAL%20PLAINS.png)
+- [1-6 Kite Cliffs](docs/maps/05%201-6%20KITE%20CLIFFS.png)
+- [1-Castle Thorn Tower](docs/maps/06%201-CASTLE%20THORN%20TOWER.png)
+
+</details>
+
+<details><summary><b>World 2 · Crystal Depths</b></summary>
+
+- [2-1 Crystal Caverns](docs/maps/07%202-1%20CRYSTAL%20CAVERNS.png)
+- [2-2 Glimmer Grotto](docs/maps/08%202-2%20GLIMMER%20GROTTO.png)
+- [2-3 Dripstone Deep](docs/maps/09%202-3%20DRIPSTONE%20DEEP.png)
+- [2-4 Amethyst Ridge](docs/maps/10%202-4%20AMETHYST%20RIDGE.png)
+- [2-5 Echo Hollow](docs/maps/11%202-5%20ECHO%20HOLLOW.png)
+- [2-6 Geode Gap](docs/maps/12%202-6%20GEODE%20GAP.png)
+- [2-Castle Quartz Citadel](docs/maps/13%202-CASTLE%20QUARTZ%20CITADEL.png)
+
+</details>
+
+<details><summary><b>World 3 · Sunscorch Dunes</b></summary>
+
+- [3-1 Sandy Stroll](docs/maps/14%203-1%20SANDY%20STROLL.png)
+- [3-2 Cactus Canyon](docs/maps/15%203-2%20CACTUS%20CANYON.png)
+- [3-3 Buried Ruins](docs/maps/16%203-3%20BURIED%20RUINS.png)
+- [3-4 Mirage Ledges](docs/maps/17%203-4%20MIRAGE%20LEDGES.png)
+- [3-5 Dusty Dunes](docs/maps/18%203-5%20DUSTY%20DUNES.png)
+- [3-6 Oasis Hop](docs/maps/19%203-6%20OASIS%20HOP.png)
+- [3-Castle Sunstone Fort](docs/maps/20%203-CASTLE%20SUNSTONE%20FORT.png)
+
+</details>
+
+<details><summary><b>World 4 · Frostpeak</b></summary>
+
+- [4-1 Snowdrift Slope](docs/maps/21%204-1%20SNOWDRIFT%20SLOPE.png)
+- [4-2 Pine Pass](docs/maps/22%204-2%20PINE%20PASS.png)
+- [4-3 Icicle Cave](docs/maps/23%204-3%20ICICLE%20CAVE.png)
+- [4-4 Glacier Gaps](docs/maps/24%204-4%20GLACIER%20GAPS.png)
+- [4-5 Flurry Field](docs/maps/25%204-5%20FLURRY%20FIELD.png)
+- [4-6 Avalanche Run](docs/maps/26%204-6%20AVALANCHE%20RUN.png)
+- [4-Castle Frozen Fortress](docs/maps/27%204-CASTLE%20FROZEN%20FORTRESS.png)
+
+</details>
+
+<details><summary><b>World 5 · Cloudtop Kingdom</b></summary>
+
+- [5-1 Cloudtop Climb](docs/maps/28%205-1%20CLOUDTOP%20CLIMB.png)
+- [5-2 Nimbus Walk](docs/maps/29%205-2%20NIMBUS%20WALK.png)
+- [5-3 Thunder Tunnel](docs/maps/30%205-3%20THUNDER%20TUNNEL.png)
+- [5-4 Rainbow Rise](docs/maps/31%205-4%20RAINBOW%20RISE.png)
+- [5-5 Breeze Boulevard](docs/maps/32%205-5%20BREEZE%20BOULEVARD.png)
+- [5-6 Skyhook Heights](docs/maps/33%205-6%20SKYHOOK%20HEIGHTS.png)
+- [5-Castle Storm Spire](docs/maps/34%205-CASTLE%20STORM%20SPIRE.png)
+
+</details>
+
+<details><summary><b>World 6 · Snapwood Forest</b></summary>
+
+- [6-1 Snapwood Sunset](docs/maps/35%206-1%20SNAPWOOD%20SUNSET.png)
+- [6-2 Maple Maze](docs/maps/36%206-2%20MAPLE%20MAZE.png)
+- [6-3 Rootway Hollow](docs/maps/37%206-3%20ROOTWAY%20HOLLOW.png)
+- [6-4 Canopy Crossing](docs/maps/38%206-4%20CANOPY%20CROSSING.png)
+- [6-5 Emberleaf Trail](docs/maps/39%206-5%20EMBERLEAF%20TRAIL.png)
+- [6-6 Treetop Tumble](docs/maps/40%206-6%20TREETOP%20TUMBLE.png)
+- [6-Castle Briar Bastion](docs/maps/41%206-CASTLE%20BRIAR%20BASTION.png)
+
+</details>
+
+<details><summary><b>World 7 · Moonlit Marsh</b></summary>
+
+- [7-1 Firefly Fen](docs/maps/42%207-1%20FIREFLY%20FEN.png)
+- [7-2 Boggy Banks](docs/maps/43%207-2%20BOGGY%20BANKS.png)
+- [7-3 Glowshroom Cave](docs/maps/44%207-3%20GLOWSHROOM%20CAVE.png)
+- [7-4 Lilypad Leaps](docs/maps/45%207-4%20LILYPAD%20LEAPS.png)
+- [7-5 Willow Walk](docs/maps/46%207-5%20WILLOW%20WALK.png)
+- [7-6 Misty Mire](docs/maps/47%207-6%20MISTY%20MIRE.png)
+- [7-Castle Moonshade Manor](docs/maps/48%207-CASTLE%20MOONSHADE%20MANOR.png)
+
+</details>
+
+<details><summary><b>World 8 · Bramble Volcano</b></summary>
+
+- [8-1 Ashen Ascent](docs/maps/49%208-1%20ASHEN%20ASCENT.png)
+- [8-2 Magma March](docs/maps/50%208-2%20MAGMA%20MARCH.png)
+- [8-3 Cinder Cave](docs/maps/51%208-3%20CINDER%20CAVE.png)
+- [8-4 Lava Leaps](docs/maps/52%208-4%20LAVA%20LEAPS.png)
+- [8-5 Scorched Steps](docs/maps/53%208-5%20SCORCHED%20STEPS.png)
+- [8-6 Eruption Edge](docs/maps/54%208-6%20ERUPTION%20EDGE.png)
+- [8-Castle Bramble Keep](docs/maps/55%208-CASTLE%20BRAMBLE%20KEEP.png)
+
+</details>
+
 ## Controls
 
 | Action | Keyboard | Controller | Touch |
