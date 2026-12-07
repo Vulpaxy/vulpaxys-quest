@@ -1,7 +1,8 @@
 // Checks GitHub for a newer release and asks before installing it.
 // Installer (Windows) and AppImage (Linux): electron-updater downloads, installs and restarts.
 // Portable exe: downloads the new portable exe and swaps it in after the game closes.
-// Linux tar.gz: opens the release page.
+// Anything else, or if an automatic update fails: offers to open the download page.
+// No internet: retries with growing gaps; while the game stays open it checks again every few hours.
 const { app, dialog, net, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
@@ -9,6 +10,8 @@ const { spawn } = require('child_process');
 
 const REPO = 'Vulpaxy/vulpaxys-quest';
 const newer = (a, b) => { const p = s => String(s).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0); const x = p(a), y = p(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+let prompted = false; // ask at most once per run
+let pageOffered = false;
 
 async function latestRelease() {
   const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
@@ -17,61 +20,113 @@ async function latestRelease() {
 }
 
 async function ask(win, version, detail) {
+  prompted = true;
   const { response } = await dialog.showMessageBox(win, {
     type: 'info', buttons: ['Update now', 'Later'], defaultId: 0, cancelId: 1,
-    title: "Update available", message: `Vulpaxy's Quest ${version} is available (you have ${app.getVersion()}).`, detail,
+    title: 'Update available', message: `Vulpaxy's Quest ${version} is available (you have ${app.getVersion()}).`, detail,
   });
   return response === 0;
+}
+
+// Last resort: send the player to the release page.
+async function offerPage(win, rel, failed) {
+  if (pageOffered || win.isDestroyed()) return;
+  pageOffered = true;
+  rel = rel || await latestRelease();
+  if (!newer(rel.tag_name, app.getVersion())) return;
+  if (failed) {
+    await dialog.showMessageBox(win, { type: 'warning', buttons: ['OK'], title: 'Update', message: 'The update could not be installed automatically.', detail: 'The download page will open so you can get the new version.' });
+    shell.openExternal(rel.html_url);
+  } else if (prompted) {
+    return; // already asked this run and the player said Later
+  } else if (await ask(win, rel.tag_name, 'This opens the download page.')) shell.openExternal(rel.html_url);
 }
 
 async function portableUpdate(win, rel) {
   const exe = process.env.PORTABLE_EXECUTABLE_FILE;
   const asset = (rel.assets || []).find(a => /Portable.*\.exe$/i.test(a.name));
-  if (!asset) return;
+  if (!asset) return offerPage(win, rel);
   if (!(await ask(win, rel.tag_name, 'The new version will be downloaded, then the game restarts.'))) return;
-  win.setProgressBar(2);
-  const r = await net.fetch(asset.browser_download_url);
-  if (!r.ok) throw new Error('Download failed ' + r.status);
-  const tmp = exe + '.new';
-  fs.writeFileSync(tmp, Buffer.from(await r.arrayBuffer()));
-  win.setProgressBar(-1);
-  // Swap the files once this copy has closed, then start the new one.
-  const bat = path.join(app.getPath('temp'), 'vq-update.cmd');
-  fs.writeFileSync(bat, `@echo off\r\n:retry\r\nmove /y "${tmp}" "${exe}" >nul 2>&1 || (timeout /t 1 /nobreak >nul & goto retry)\r\nstart "" "${exe}"\r\ndel "%~f0"\r\n`);
-  spawn('cmd.exe', ['/c', bat], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
-  app.quit();
+  try {
+    win.setProgressBar(2);
+    const r = await net.fetch(asset.browser_download_url);
+    if (!r.ok) throw new Error('Download failed ' + r.status);
+    const data = Buffer.from(await r.arrayBuffer());
+    win.setProgressBar(-1);
+    const tmp = exe + '.new';
+    try { fs.writeFileSync(tmp, data); } catch (e) {
+      // The game's folder is read-only (e.g. Program Files): save the new exe to Downloads instead.
+      const dl = path.join(app.getPath('downloads'), asset.name);
+      fs.writeFileSync(dl, data);
+      await dialog.showMessageBox(win, { type: 'info', buttons: ['OK'], title: 'Update downloaded', message: 'The new version was saved to your Downloads folder.', detail: 'Close this game and run the new file instead.' });
+      shell.showItemInFolder(dl);
+      return;
+    }
+    // Swap the files once this copy has closed (gives up after ~60s), then start the game.
+    const bat = path.join(app.getPath('temp'), 'vq-update.cmd');
+    fs.writeFileSync(bat, `@echo off\r\nset n=0\r\n:retry\r\nmove /y "${tmp}" "${exe}" >nul 2>&1 && goto run\r\nset /a n+=1\r\nif %n% geq 60 goto run\r\ntimeout /t 1 /nobreak >nul\r\ngoto retry\r\n:run\r\nstart "" "${exe}"\r\ndel "%~f0"\r\n`);
+    spawn('cmd.exe', ['/c', bat], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    app.quit();
+  } catch (e) {
+    if (!win.isDestroyed()) win.setProgressBar(-1);
+    console.warn('Portable update failed:', e.message);
+    await offerPage(win, rel, true);
+  }
 }
 
-function installerUpdate(win) {
-  const { autoUpdater } = require('electron-updater');
-  autoUpdater.autoDownload = false;
-  autoUpdater.on('update-available', async info => {
+let au = null, accepted = false;
+function updater(win) {
+  if (au) return au;
+  au = require('electron-updater').autoUpdater;
+  au.autoDownload = false;
+  au.on('update-available', async info => {
+    if (prompted) return;
     if (!(await ask(win, 'v' + info.version, 'It will download in the background; you can keep playing.'))) return;
-    autoUpdater.downloadUpdate();
+    accepted = true;
+    au.downloadUpdate().catch(() => {});
   });
-  autoUpdater.on('download-progress', p => { if (!win.isDestroyed()) win.setProgressBar(p.percent / 100); });
-  autoUpdater.on('update-downloaded', async info => {
+  au.on('download-progress', p => { if (!win.isDestroyed()) win.setProgressBar(p.percent / 100); });
+  au.on('update-downloaded', async info => {
     if (!win.isDestroyed()) win.setProgressBar(-1);
     const { response } = await dialog.showMessageBox(win, { type: 'info', buttons: ['Restart now', 'When I quit'], defaultId: 0, cancelId: 1, title: 'Update ready', message: `Version ${info.version} is ready to install.` });
-    if (response === 0) autoUpdater.quitAndInstall(); else autoUpdater.autoInstallOnAppQuit = true;
+    if (response === 0) au.quitAndInstall(); else au.autoInstallOnAppQuit = true;
   });
-  autoUpdater.on('error', e => console.warn('Update check failed:', e && e.message));
-  autoUpdater.checkForUpdates().catch(e => console.warn('Update check failed:', e.message));
+  au.on('error', e => {
+    console.warn('Auto-update failed:', e && e.message);
+    if (!win.isDestroyed()) win.setProgressBar(-1);
+    if (accepted) offerPage(win, null, true).catch(() => {}); // the download or install failed after "Update now"
+  });
+  return au;
 }
 
-async function checkForUpdates(win) {
+// One check. Resolves true once GitHub was reached; throws (and is retried) when offline.
+async function attempt(win) {
+  const rel = await latestRelease();
+  if (!newer(rel.tag_name, app.getVersion())) return true;
+  if (process.platform === 'win32' && process.env.PORTABLE_EXECUTABLE_FILE) { await portableUpdate(win, rel); return true; }
+  if (process.platform === 'win32' || process.env.APPIMAGE) {
+    try {
+      const r = await updater(win).checkForUpdates();
+      // GitHub has a newer tag but the updater didn't see one (e.g. missing update files): use the page.
+      if (!r || !r.updateInfo || !newer(r.updateInfo.version, app.getVersion())) await offerPage(win, rel);
+    } catch (e) { console.warn('Auto-update check failed:', e.message); await offerPage(win, rel); }
+    return true;
+  }
+  await offerPage(win, rel); // tar.gz, extracted or repackaged builds
+  return true;
+}
+
+function checkForUpdates(win) {
   if (!app.isPackaged) return;
-  try {
-    if (process.platform === 'win32' && process.env.PORTABLE_EXECUTABLE_FILE) {
-      const rel = await latestRelease();
-      if (newer(rel.tag_name, app.getVersion())) await portableUpdate(win, rel);
-    } else if (process.platform === 'win32' || process.env.APPIMAGE) {
-      installerUpdate(win);
-    } else {
-      const rel = await latestRelease();
-      if (newer(rel.tag_name, app.getVersion()) && await ask(win, rel.tag_name, 'This opens the download page.')) shell.openExternal(rel.html_url);
-    }
-  } catch (e) { console.warn('Update check failed:', e.message); }
+  let fails = 0;
+  const run = async () => {
+    if (prompted || pageOffered || win.isDestroyed()) return;
+    let ok = false;
+    try { ok = await attempt(win); } catch (e) { console.warn('Update check failed:', e.message); }
+    if (ok) fails = 0; else fails++;
+    setTimeout(run, ok ? 3 * 3600e3 : Math.min(30e3 * 2 ** fails, 30 * 60e3));
+  };
+  run();
 }
 
 module.exports = { checkForUpdates };
