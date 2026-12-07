@@ -1,0 +1,8 @@
+node_modules/
+dist/
+www/
+android/
+assets/
+zz_test.html
+*.jks
+*.keystore

@@ -1,0 +1,29 @@
+{
+  "name": "vulpaxys-quest",
+  "productName": "Vulpaxy's Quest",
+  "version": "1.0.0",
+  "description": "A pixel-art platformer: 8 worlds, 56 levels, one purple hat.",
+  "main": "main.js",
+  "author": "Vulpaxy",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "com.vulpaxy.quest",
+    "productName": "Vulpaxy's Quest",
+    "artifactName": "Vulpaxys-Quest-${version}-${os}-${arch}.${ext}",
+    "files": ["main.js", "index.html", "build/icon.png"],
+    "directories": { "output": "dist" },
+    "win": { "target": ["nsis", "portable"], "icon": "build/icon.png" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "artifactName": "Vulpaxys-Quest-Setup-${version}.${ext}" },
+    "portable": { "artifactName": "Vulpaxys-Quest-Portable-${version}.${ext}" },
+    "linux": { "target": ["AppImage", "tar.gz"], "category": "Game", "icon": "build/icon.png" }
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "appId": "com.vulpaxy.quest",
+  "appName": "Vulpaxy's Quest",
+  "webDir": "www",
+  "android": { "backgroundColor": "#140a22" }
+}
