@@ -9,7 +9,9 @@ Run, jump, spin, stomp, kick shells and climb every flagpole on the way to Baron
 
 ---
 
-## The heroine
+## The heroes
+
+Pick your hero on the character select screen after the title. Everyone plays through the same adventure, but each has their own speed, jump and grip.
 
 <table>
 <tr>
@@ -27,6 +29,31 @@ Picks up a <b>Spark Flower</b> and her overalls turn white. Press run to fling b
 <td><h3>Feather Vulpaxy</h3>
 Grabs a <b>Glide Feather</b> and her overalls turn blue. Hold jump while falling to drift slowly across huge gaps.</td>
 </tr>
+<tr>
+<td align="center"><img src="docs/img/vulpaxy_boots.png" height="200" alt="Frost Boots Vulpaxy"></td>
+<td><h3>Frost Boots Vulpaxy</h3>
+Laces up the <b>Frost Boots</b> found in Frostpeak. On ice she grips like she's on grass and can even stomp spiky enemies, but the heavy boots slow her down everywhere else.</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/img/marty.png" height="200" alt="Marty"></td>
+<td><h3>Marty</h3>
+The older of the Nostalgia Bros, a handyman who can fix anything. A solid all-rounder. <b>Speed 3 · Jump 3 · Grip 3</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/img/lewis.png" height="200" alt="Lewis"></td>
+<td><h3>Lewis</h3>
+Marty's taller brother and fellow handyman. He jumps sky high, but slides a little when he stops. <b>Speed 3 · Jump 4 · Grip 2</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/img/pip.png" height="200" alt="Pip"></td>
+<td><h3>Pip</h3>
+A cheerful little helper with a berry for a hat. The fastest runner, with the shortest hop. <b>Speed 4 · Jump 2 · Grip 3</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/img/mora.png" height="200" alt="Princess Mora"></td>
+<td><h3>Princess Mora</h3>
+A princess whose name is Latin for berry. She walks a bit slower, but hold jump in the air and she floats gently for a moment. <b>Speed 2 · Jump 3 · Grip 3 · Float</b></td>
+</tr>
 </table>
 
 ## Enemies
@@ -41,8 +68,16 @@ Grabs a <b>Glide Feather</b> and her overalls turn blue. Hold jump while falling
 <td><h3>Shellby</h3>A beetle with a sturdy green shell. Stomp it and it hides inside. Kick the shell to send it sliding through other enemies, or hold run to pick it up and throw it.</td>
 </tr>
 <tr>
+<td align="center"><img src="docs/img/shellby_red.png" height="128" alt="Red Shellby"></td>
+<td><h3>Red Shellby</h3>A smarter Shellby in a red shell. It turns around at ledges instead of walking off them.</td>
+</tr>
+<tr>
 <td align="center"><img src="docs/img/redwing.png" height="128" alt="Red Wingshell"></td>
 <td><h3>Red Wingshell</h3>A Shellby that grew wings and hops everywhere. The first stomp clips its wings, the second sends it into its shell.</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/img/greenwing.png" height="128" alt="Greenwing"></td>
+<td><h3>Greenwing</h3>A winged Shellby that patrols the skies of Cloudtop Kingdom, flying slowly up and down. Stomp it once to clip its wings.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/img/buzzer.png" height="128" alt="Buzzer"></td>
@@ -113,9 +148,10 @@ Every world ends in a castle with its own boss.
 | <img src="docs/img/berry.png" height="48"> | Power Berry | Makes Vulpaxy big, so she can take a hit and break bricks |
 | <img src="docs/img/flower.png" height="48"> | Spark Flower | Throw bouncing sparks |
 | <img src="docs/img/feather.png" height="48"> | Glide Feather | Hold jump to float |
-| <img src="docs/img/star.png" height="48"> | Rainbow Star | A few seconds of invincibility |
+| <img src="docs/img/boots.png" height="48"> | Frost Boots | Found in Frostpeak. No more slipping on ice, and you can stomp spiky enemies there, but they slow you down on normal ground |
+| <img src="docs/img/gem.png" height="48"> | Rainbow Gem | A few seconds of invincibility, with its own music |
 | <img src="docs/img/oneup.png" height="48"> | Green Berry | Extra life |
-| <img src="docs/img/medal.png" height="48"> | Hat Medal | Three hidden in every level, can you find them all? |
+| <img src="docs/img/medal.png" height="48"> | Hat Medal | Three hidden in every level, can you find them all? Some are locked in crates, ice or vines, and some are behind doors to hidden rooms |
 
 ## Worlds
 
@@ -128,7 +164,22 @@ Every world ends in a castle with its own boss.
 7. **Moonlit Marsh**: a starry night bog
 8. **Bramble Volcano**: lava, crushers and the final showdown
 
-Every world has 6 levels and a castle with a boss. Pick any world you've reached from the **world select** screen, and replay any level you've cleared to hunt for the medals you missed. Beat Baron Bramble to see the ending.
+Every world has 6 levels and a castle with a boss. All the worlds are joined into one big map you walk across, and the **world select** screen takes you straight to any world you've reached. Replay any level you've cleared to hunt for the medals you missed. Beat Baron Bramble to see the ending.
+
+## Playing tips
+
+- **Berry huts:** every level ends at a berry hut themed to its world. Grab the flagpole on the way for bonus points, or jump clean over it.
+- **Checkpoints:** a power-up block waits just after every checkpoint.
+- **Item box:** grab a power-up while you already have one and the spare goes in the box at the top of the screen. Press the item button to drop it when you need it.
+- **Spin jump** while powered up to smash the crates under your feet.
+- **Hidden medals:** melt ice with sparks, burn away vines, break open crates, and press UP at doors to find hidden rooms.
+
+## Easy and Hard
+
+Switch between modes at any time: press UP on the title or pause screen, or the item button on the map.
+
+- **Easy:** the classic game. A game over just sends you back to the map.
+- **Hard:** tougher bosses with extra health and new attacks. Medals only count once you reach a checkpoint or finish the level, and a game over sends you back to the start of the world and takes away that world's medals. Once every level in a world is beaten, that world is safe.
 
 ## Level maps
 
@@ -239,8 +290,11 @@ A full map of every level, as it looks on a fresh save. Click a level to open it
 | Spin jump | C | The other bottom/right face button | SPIN |
 | Run · throw sparks · hold shells | X / Shift | Either top/left face button or triggers | RUN |
 | Duck | Down | Down | Joystick down |
+| Use stored item | Q / Tab | Select / View / − | ITEM |
+| Enter a door | Up | Up | Joystick up |
 | Pause | Enter | Start / Options / + | II |
 | World select (from the map) | Esc | Select / View / − | Tap the map's top bar |
+| Easy / Hard (title or pause) | Up | Up | — |
 | Remap controls (title or pause) | Down | D-pad down | — |
 | Music on/off | M | | |
 | Full screen (desktop) | F11 | | |

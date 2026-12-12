@@ -41,7 +41,7 @@ function startPads(win) {
     }
     const json = JSON.stringify(state);
     if (json !== last) { last = json; win.webContents.send('sdlpad', state); }
-  }, 8);
+  }, 4);
 }
 
 function createWindow() {

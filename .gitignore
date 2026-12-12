@@ -8,3 +8,5 @@ zz_test.html
 *.keystore
 web/
 signing/
+backups/
+zz_*.html

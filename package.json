@@ -1,7 +1,7 @@
 {
   "name": "vulpaxys-quest",
   "productName": "Vulpaxy's Quest",
-  "version": "1.2.3",
+  "version": "1.3.0",
   "description": "A pixel-art platformer: 8 worlds, 56 levels, one purple hat.",
   "main": "main.js",
   "author": "Vulpaxy",
@@ -39,7 +39,7 @@
       "artifactName": "Vulpaxys-Quest-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "Vulpaxys-Quest-Portable-${version}.${ext}"
+      "artifactName": "Vulpaxys-Quest-Portable.${ext}"
     },
     "linux": {
       "target": [
@@ -57,6 +57,9 @@
       "provider": "github",
       "owner": "Vulpaxy",
       "repo": "vulpaxys-quest"
+    },
+    "appImage": {
+      "artifactName": "Vulpaxys-Quest-linux-x86_64.${ext}"
     }
   },
   "devDependencies": {
