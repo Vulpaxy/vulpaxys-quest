@@ -703,7 +703,7 @@ function updEnt(e){
   case 'thistle':e.t++;phys(e,true);break;
   case 'bee':e.t++;e.x+=e.vx;e.y=e.y0+Math.sin(e.t*0.06)*14;if(e.t%90===0)e.vx=(p.x<e.x?-0.6:0.6);break;
   case 'shell':e.t++;
-   if(e.state==='walk'){if(e.wing&&e.hover){e.y=e.y0+Math.sin(e.t*0.035)*34;e.dir=p.x<e.x?-1:1;e.vx=0.0001*e.dir;}else if(e.wing){phys(e,true);if(e.on)e.vy=-3.6;}else phys(e,true);}
+   if(e.state==='walk'){if(e.wing&&e.hover){e.y=e.y0+Math.sin(e.t*0.035)*34;e.dir=p.x<e.x?-1:1;e.vx=0.0001*e.dir;}else if(e.wing){phys(e,true);if(e.on)e.vy=-3.6;}else phys(e,!!e.red);}
    else if(e.state==='shell'){e.vx=appr(e.vx,0,0.1);phys(e,false);if(e.hy===-1)bumpTile(Math.floor((e.x+e.w/2)/16),Math.floor((e.y-1)/16),true);if(e.t>480){e.state='walk';e.vx=(p.x<e.x?-1:1)*(e.spd||0.5);}}
    else if(e.state==='spin'){if(e.safeT>0)e.safeT--;const vx=e.vx;phys(e,false);if(e.hx){const c=tileAt(e.htx,e.hty);if('?MFU*IYB'.includes(c))bumpTile(e.htx,e.hty,true);else SFX.bump();}
     shellHits(e);if(e.x<cam.x-80||e.x>cam.x+W+80)e.dead=true;}
