@@ -369,7 +369,9 @@ function makeLevel(def){const MW=def.w||460;const g=[];for(let y=0;y<14;y++)g.pu
   stairs(x,n){for(let i=0;i<n;i++)b.r(x+i,11-i,x+i,11,'S');},
   stump(x,top,plant){b.r(x,top,x+1,top,'T');if(top<11)b.r(x,top+1,x+1,11,'t');if(plant)b.set(x,top-1,'p');},
   room(fn){rooms.push(fn);}};const rooms=[];
- def.build(b);const w=b.width||MW;if(w<MW)for(let y=0;y<14;y++)g[y].length=w;return{grid:g,ents:ents.filter(e=>e.x<w),w,arena:b.arena,rooms:rooms.map(fn=>makeLevel({w:16,build:fn}))};}
+ def.build(b);const w=b.width||MW;if(w<MW)for(let y=0;y<14;y++)g[y].length=w;
+ // a medal must never end up inside solid ground: move it to the nearest open tile below (or above)
+ for(const e of ents){if(e.c!=='G')continue;const bad=(x,y)=>SOLID.has(g[y]&&g[y][x]);if(!bad(e.x,e.y))continue;let y=e.y;while(y<12&&bad(e.x,y))y++;if(bad(e.x,y)){y=e.y;while(y>0&&bad(e.x,y))y--;}e.y=y;}return{grid:g,ents:ents.filter(e=>e.x<w),w,arena:b.arena,rooms:rooms.map(fn=>makeLevel({w:16,build:fn}))};}
 function roomFn(seed){return b=>{const R=rng(seed),v=Math.floor(R()*3);b.r(0,0,15,1,'#');b.r(0,2,0,13,'#');b.r(15,2,15,13,'#');b.g(1,14);b.set(2,11,'D');
  if(v===0){b.t(5,9,'===');b.t(9,6,'===');b.set(10,3,'G');b.t(5,8,'ccc');b.t(12,10,'cc');}
  else if(v===1){b.t(6,8,'SBS');b.r(11,5,12,5,'S');b.set(12,2,'G');b.t(6,5,'ccc');b.t(9,11,'ccc');}
