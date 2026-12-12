@@ -558,7 +558,7 @@ for(let i=0;i<56;i++){const s=i%7,nm=WORLDS[i/7|0].names[s];LV.push(HAND[nm]?Obj
 LV[55].arena=200;
 for(let i=56;i<74;i++)LV.push(genDef(i));
 const LCOUNT=LV.length,LAST=LCOUNT-1;
-const lvLabel=i=>{const w=wOf(i),k=kOf(i);return w===SW?'S-'+(k+1):w===NB?'N-'+(k===9?'CASTLE':k+1):(w+1)+'-'+(k===6?'CASTLE':k+1);};
+const lvLabel=i=>{const w=wOf(i),k=kOf(i);return w===SW?'9-'+(k+1):w===NB?'10-'+(k===9?'CASTLE':k+1):(w+1)+'-'+(k===6?'CASTLE':k+1);};
 
 // ================= game state =================
 const SOLID=new Set(['#','B','?','M','F','U','*','I','Y','E','S','n','T','t','^','Q','V']);
@@ -1057,7 +1057,7 @@ function drawMap(){const wi=wOf(mapAt),Wd=WORLDS[wi];
   const fc=done?'#ffd84a':open?((frame>>4)%2?'#e0457b':'#ff6aa0'):'#7a7890';ctx.fillStyle='#1b1026';ctx.fillRect(x-4,y-6,9,13);ctx.fillRect(x-6,y-4,13,9);ctx.fillRect(x-5,y-5,11,11);ctx.fillStyle=fc;ctx.fillRect(x-3,y-5,7,11);ctx.fillRect(x-5,y-3,11,7);ctx.fillRect(x-4,y-4,9,9);ctx.fillStyle='rgba(255,255,255,0.6)';ctx.fillRect(x-3,y-3,3,2);ctx.fillStyle='rgba(0,0,0,0.25)';ctx.fillRect(x-3,y+2,7,2);}
  const img=CS()[PSET_OF(power)][moving?['s_walk1','s_walk2'][(frame>>3)%2]:'s_stand'][mapFace];blit(img,mapX-cx-img.width/2,mapY-cy-18-(moving?0:((frame>>4)%2)));
  ctx.fillStyle='rgba(20,10,34,0.85)';ctx.fillRect(0,0,W,20);ctx.fillRect(0,H-30,W,30);
- txt((Wd.secret?'SECRET':Wd.nebula?'WORLD 10':'WORLD '+(wi+1))+' - '+Wd.name,W/2,4,'#ffd84a',1,1);txt(padActive&&padCfg?SELN[padFamily]+': WORLDS':isTouch()?'TAP HERE: WORLDS':'ESC: WORLDS',W/2,12,'#b07cf0',1,1);txt(CH().name.replace('PRINCESS ','')+' X'+String(lives).padStart(2,'0'),8,12,'#ffffff');txt('SCORE '+String(score).padStart(7,'0'),W-8,12,'#ffffff',1,2);
+ txt((Wd.secret?'WORLD 9':Wd.nebula?'WORLD 10':'WORLD '+(wi+1))+' - '+Wd.name,W/2,4,'#ffd84a',1,1);txt(padActive&&padCfg?SELN[padFamily]+': WORLDS':isTouch()?'TAP HERE: WORLDS':'ESC: WORLDS',W/2,12,'#b07cf0',1,1);txt(CH().name.replace('PRINCESS ','')+' X'+String(lives).padStart(2,'0'),8,12,'#ffffff');txt('SCORE '+String(score).padStart(7,'0'),W-8,12,'#ffffff',1,2);
  txt(lvLabel(mapNode)+'  '+LV[mapNode].name,W/2,H-25,'#ffffff',1,1);if(!DEMO){txt(HARD()?'HARD':'EASY',6,H-17,HARD()?'#ff8ad8':'#7ae070');if(!(padActive&&padCfg))txt((isTouch()?'ITEM':kName(KB.item[0]))+': MODE',6,H-9,'#8f86a3');}
  const tot=countMedals(mapNode),got=(save.medals[mapNode]||[]).length;for(let i=0;i<tot;i++)ctx.drawImage(i<got?SPR.medalMini:SPR.medalEmpty,W/2-14+i*10,H-17);
  txt(save.cleared>mapNode?(isTouch()?'CLEARED - TAP TO PLAY AGAIN':'CLEARED - PLAY AGAIN WITH ENTER'):(isTouch()?'TAP TO PLAY':'PRESS ENTER OR Z TO PLAY'),W/2,H-8,save.cleared>mapNode?'#b07cf0':'#ffd84a',1,1);}
@@ -1104,7 +1104,7 @@ function drawWorlds(){ctx.fillStyle='#140a22';ctx.fillRect(0,0,W,H);txt('SELECT 
   ctx.fillStyle=sel?((frame>>3)%2?'#ffd84a':'#ffffff'):'#3a2a50';ctx.fillRect(cx-2,cy-2,TW+4,60);
   {const B=bgFor(th);ctx.drawImage(B.sky,0,0,W,H,cx,cy,TW,56);for(const l of B.L)ctx.drawImage(l.c,0,0,W,H,cx,cy,TW,56);ctx.fillStyle=th.topD;ctx.fillRect(cx,cy+34,TW,2);ctx.fillStyle=th.top;ctx.fillRect(cx,cy+33,TW,1);}
   ctx.fillStyle='rgba(20,10,34,0.8)';ctx.fillRect(cx,cy+38,TW,18);
-  txt(Wd.secret?'S':String(w+1),cx+3,cy+3,'#ffffff',2);
+  txt(String(w+1),cx+3,cy+3,'#ffffff',2);
   txt(sc4&&Wd.name.length>11?Wd.name.split(' ')[0]:Wd.name,cx+TW/2,cy+41,open?'#ffffff':'#7a7890',1,1);
   if(!open){ctx.fillStyle='rgba(20,10,34,0.6)';ctx.fillRect(cx,cy,TW,38);txt(DEMO&&w>0?'FULL GAME ONLY':'LOCKED',cx+TW/2,cy+48,DEMO&&w>0?'#ffd84a':'#7a7890',1,1);continue;}
   let done=0,mg=0,mt=0;for(let k=0;k<WLEN(w);k++){const i=WS(w)+k;if(save.cleared>i)done++;mg+=(save.medals[i]||[]).length;mt+=countMedals(i);}
@@ -1181,11 +1181,11 @@ function render(){ctx.imageSmoothingEnabled=false;
   case 'chars':drawChars();break;
   case 'map':drawMap();break;
   case 'intro':{const lv=LV[mapNode];drawCenter([['WORLD '+lvLabel(mapNode),70,'#b07cf0',1],[lv.name,82,'#ffd84a',2],['X '+String(lives).padStart(2,'0'),130,'#ffffff',1]]);const im=CS()[0].s_stand[0];ctx.drawImage(im,W/2-30,122);break;}
-  case 'play':case 'dying':case 'clear':renderLevel();if(state==='clear'&&timer<270)txt(cur===63?'SECRET WORLD CLEAR!':P&&P.worldClear?(wOf(cur)===NB?'NEBULA GARDENS CLEAR!':'WORLD '+(wOf(cur)+1)+' CLEAR!'):'LEVEL CLEAR!',W/2,70,'#ffd84a',2,1);break;
+  case 'play':case 'dying':case 'clear':renderLevel();if(state==='clear'&&timer<270)txt(cur===63?'WORLD 9 CLEAR!':P&&P.worldClear?(wOf(cur)===NB?'WORLD 10 CLEAR!':'WORLD '+(wOf(cur)+1)+' CLEAR!'):'LEVEL CLEAR!',W/2,70,'#ffd84a',2,1);break;
   case 'pause':renderLevel();ctx.fillStyle='rgba(20,10,34,0.6)';ctx.fillRect(0,0,W,H);txt('PAUSED',W/2,90,'#ffd84a',2,1);if(padActive&&padCfg){txt(STARTN[padFamily]+': RESUME   '+SELN[padFamily]+': MAP',W/2,110,'#ffffff',1,1);drawPadLines(126);}else{txt('ENTER: RESUME',W/2,112,'#ffffff',1,1);txt('ESC: BACK TO MAP',W/2,122,'#ffffff',1,1);}if(!isTouch())txt('DOWN: CONTROLS',W/2,padActive&&padCfg?190:134,'#b07cf0',1,1);if(!DEMO)txt('UP: '+(HARD()?'HARD':'EASY')+' MODE',W/2,padActive&&padCfg?200:144,HARD()?'#ff8ad8':'#7ae070',1,1);break;
   case 'padsetup':{drawCenter([['CONTROLLER FOUND!',56,'#ffd84a',2],['PRESS THE BUTTON YOU WANT FOR JUMP',96,'#ffffff',1],['XBOX: A     PLAYSTATION: CROSS',116,'#d6cde8',1],['NINTENDO SWITCH: A',126,'#d6cde8',1],['THIS TELLS THE GAME YOUR BUTTON LAYOUT',150,'#b07cf0',1]]);const im=CS()[0].b_jump[0];ctx.drawImage(im,W/2-8,166);break;}
   case 'padinfo':drawCenter([['CONTROLLER READY',40,'#ffd84a',2],[(padFamily==='ps'?'PLAYSTATION':padFamily==='nintendo'?'NINTENDO':'XBOX-STYLE')+' LAYOUT',62,'#b07cf0',1]]);drawPadLines(84);if(timer>40&&(frame>>5)%2===0)txt('PRESS '+bName(padCfg.jump)+' TO CONTINUE',W/2,160,'#ffffff',1,1);break;
-  case 'gameover':{const w=wOf(cur),done=save.cleared>WS(w)+WLEN(w)-1;drawCenter([['GAME OVER',96,'#e0457b',3],['BARON BRAMBLE LAUGHS...',130,'#d6cde8',1]]);if(HARD())txt(done?'THIS WORLD IS COMPLETE. YOUR PROGRESS IS SAFE.':'BACK TO THE START OF WORLD '+(w===SW?'S':w+1)+'. ITS MEDALS ARE LOST.',W/2,150,done?'#b07cf0':'#ff8ad8',1,1);break;}
+  case 'gameover':{const w=wOf(cur),done=save.cleared>WS(w)+WLEN(w)-1;drawCenter([['GAME OVER',96,'#e0457b',3],['BARON BRAMBLE LAUGHS...',130,'#d6cde8',1]]);if(HARD())txt(done?'THIS WORLD IS COMPLETE. YOUR PROGRESS IS SAFE.':'BACK TO THE START OF WORLD '+(w+1)+'. ITS MEDALS ARE LOST.',W/2,150,done?'#b07cf0':'#ff8ad8',1,1);break;}
   case 'worlds':drawWorlds();break;
   case 'secretopen':drawCenter([['ALL MEDALS FOUND!',50,'#ffd84a',2],['A SECRET WORLD HAS OPENED:',90,'#ffffff',1],['STARLIGHT SUMMIT',104,'#ff8ad8',2],['8 NEW LEVELS. NO BOSSES. JUST YOU AND THE STARS.',134,'#d6cde8',1]]);if(timer>60&&(frame>>5)%2===0)txt(isTouch()?'TAP TO CONTINUE':'PRESS ENTER',W/2,170,'#ffffff',1,1);{const im=CS()[3+((frame>>3)%3)].b_jump[0];ctx.drawImage(im,W/2-8,180-Math.abs(Math.sin(frame*0.08))*10);}break;
   case 'nebulaopen':{ctx.fillStyle='#0a0620';ctx.fillRect(0,0,W,H);for(let k=0;k<60;k++){ctx.fillStyle=k%3?'#ffffff':'#8ae0ff';ctx.fillRect((k*97+frame*(k%3+1)*0.2)%W,(k*53)%H,1,1);}drawCenterText([['WORLD 9 COMPLETE!',44,'#ffd84a',2],['A PATH OPENS BEYOND THE STARS:',84,'#ffffff',1],['NEBULA GARDENS',100,'#5ad0c0',2],['10 LEVELS. LOW GRAVITY. AND SOMETHING',130,'#d6cde8',1],['HUMMING IN THE DARK...',140,'#d6cde8',1]]);if(timer>60&&(frame>>5)%2===0)txt(isTouch()?'TAP TO CONTINUE':'PRESS ENTER',W/2,176,'#ffffff',1,1);break;}
