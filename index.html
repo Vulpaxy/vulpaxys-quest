@@ -447,7 +447,7 @@ function genBuild(b,idx,wi,s,type,Wd){const R=rng(idx*7919+101),ri=(a,c)=>a+Math
  const tricky=(x0,x1)=>{for(let cx=x0;cx<x1;cx++){const t=topOf(cx);if(t>=6&&t<=10&&t-4>=2&&free(cx,t-4)&&free(cx,t-3)&&free(cx,t-1)){b.set(cx,t-4,'G');return true;}}
   for(let cx=x0+1;cx<x1-1;cx++)if(topOf(cx)===-1&&topOf(cx-1)===-1){b.set(cx,8,'G');return true;}
   for(let cx=x0+2;cx<x1-1;cx++){const t=topOf(cx);if(t>=8&&free(cx,t-5)&&free(cx,t-4)){b.set(cx,t-5,'G');return true;}}return false;};
- const cage=(x0,x1)=>{for(let cx=x0+1;cx<x1-1;cx++){const t=topOf(cx);if(t<7||topOf(cx-1)!==t||topOf(cx+1)!==t)continue;let ok=true;for(let dx=-1;dx<=1;dx++)for(let y=t-3;y<t;y++)if(!free(cx+dx,y))ok=false;if(!ok)continue;
+ const cage=(x0,x1)=>{for(let cx=x0+1;cx<x1-1;cx++){const t=topOf(cx);if(t<7||topOf(cx-1)!==t||topOf(cx+1)!==t)continue;if(!SOLID.has(b.get(cx-1,t))||!SOLID.has(b.get(cx,t))||!SOLID.has(b.get(cx+1,t)))continue;let ok=true;for(let dx=-1;dx<=1;dx++)for(let y=t-3;y<t;y++)if(!free(cx+dx,y))ok=false;if(!ok)continue;
    let m=mat;if(m!=='B'){let yx=-1;for(const fx of[cx-4,cx-5,cx+4]){if(topOf(fx)===t&&free(fx,t-4)&&free(fx,t-3)&&free(fx,t-5)){yx=fx;break;}}if(yx<0)m='B';else b.set(yx,t-4,'Y');}
    b.set(cx-1,t-1,m);b.set(cx+1,t-1,m);b.r(cx-1,t-2,cx+1,t-2,m);b.set(cx,t-1,'G');return true;}return false;};
  const room=(x0,x1)=>{for(let cx=x0+1;cx<x1-1;cx++){if(topOf(cx)!==12||!SOLID.has(b.get(cx,12))||!SOLID.has(b.get(cx-1,12))||!SOLID.has(b.get(cx+1,12)))continue;if(!free(cx,11)||!free(cx,10)||!free(cx,9))continue;b.set(cx,11,'D');b.room(roomFn(idx*31+cx));return true;}return false;};
