@@ -42,8 +42,17 @@ async function offerPage(win, rel, failed) {
   } else if (await ask(win, rel.tag_name, 'This opens the download page.')) shell.openExternal(rel.html_url);
 }
 
+let swapFailed = false;
+// A .new file left next to the portable exe means the last swap failed: clean it up and use the download page instead.
+function checkLeftover() {
+  const exe = process.env.PORTABLE_EXECUTABLE_FILE;
+  if (!exe) return;
+  try { if (fs.existsSync(exe + '.new')) { fs.unlinkSync(exe + '.new'); swapFailed = true; } } catch (e) { swapFailed = true; }
+}
+
 async function portableUpdate(win, rel) {
   const exe = process.env.PORTABLE_EXECUTABLE_FILE;
+  if (swapFailed) return offerPage(win, rel, true);
   const asset = (rel.assets || []).find(a => /Portable.*\.exe$/i.test(a.name));
   if (!asset) return offerPage(win, rel);
   if (!(await ask(win, rel.tag_name, 'The new version will be downloaded, then the game restarts.'))) return;
@@ -62,10 +71,26 @@ async function portableUpdate(win, rel) {
       shell.showItemInFolder(dl);
       return;
     }
-    // Swap the files once this copy has closed (gives up after ~60s), then start the game.
+    // Swap the files once this copy has fully closed, then start the game.
+    // The script holds no paths: they come in environment variables, which cmd reads correctly whatever
+    // characters the folder names have (accents, %, &). Windows' own tools are called by full path,
+    // since tools like Git's find.exe can sit earlier on the PATH. `ping` is the delay because
+    // `timeout` returns at once without a console. First wait for the portable launcher (our parent
+    // process, which holds the exe open) to exit, then retry the move. If the swap still fails, the
+    // .new file stays behind and the next run sends the player to the download page.
     const bat = path.join(app.getPath('temp'), 'vq-update.cmd');
-    fs.writeFileSync(bat, `@echo off\r\nset n=0\r\n:retry\r\nmove /y "${tmp}" "${exe}" >nul 2>&1 && goto run\r\nset /a n+=1\r\nif %n% geq 60 goto run\r\ntimeout /t 1 /nobreak >nul\r\ngoto retry\r\n:run\r\nstart "" "${exe}"\r\ndel "%~f0"\r\n`);
-    spawn('cmd.exe', ['/c', bat], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    const W = '%SystemRoot%\\System32\\';
+    const L = [
+      '@echo off', 'set n=0',
+      ':wait', `${W}tasklist.exe /fi "PID eq %VQ_PID%" /nh 2>nul | ${W}find.exe " %VQ_PID% " >nul || goto swap`,
+      'set /a n+=1', 'if %n% geq 300 goto swap', `${W}ping.exe -n 2 127.0.0.1 >nul`, 'goto wait',
+      ':swap', 'set m=0',
+      ':retry', 'move /y "%VQ_NEW%" "%VQ_EXE%" >nul 2>&1 && (echo swapped>"%VQ_LOG%") && goto run',
+      'set /a m+=1', 'if %m% geq 60 (echo failed>"%VQ_LOG%") & goto run', `${W}ping.exe -n 2 127.0.0.1 >nul`, 'goto retry',
+      ':run', 'start "" "%VQ_EXE%"', 'del "%~f0"'];
+    fs.writeFileSync(bat, L.join('\r\n') + '\r\n');
+    const env = { ...process.env, VQ_PID: String(process.ppid), VQ_NEW: tmp, VQ_EXE: exe, VQ_LOG: path.join(app.getPath('temp'), 'vq-update.log') };
+    spawn(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'cmd.exe'), ['/d', '/c', bat], { detached: true, stdio: 'ignore', windowsHide: true, env }).unref();
     app.quit();
   } catch (e) {
     if (!win.isDestroyed()) win.setProgressBar(-1);
@@ -118,6 +143,7 @@ async function attempt(win) {
 
 function checkForUpdates(win) {
   if (!app.isPackaged) return;
+  checkLeftover();
   let fails = 0;
   const run = async () => {
     if (prompted || pageOffered || win.isDestroyed()) return;
