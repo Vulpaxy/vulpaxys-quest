@@ -187,8 +187,13 @@ const HUTS={};function hutSpr(th){const k=HUTC[th.key]?th.key:'grass';if(HUTS[k]
   if(k==='snow'&&j>=10&&j<=14&&Math.abs(x-24)<20&&y<12+Math.abs(Math.sin(x*0.5))*3)return '#ffffff';
   if(j<=11&&j>=2){if(i>=23&&i<=24&&j<=10)return '#6b3a1f';const a=((x-17)/7)**2+((y-9)/2.6)**2<=1,b=((x-31)/7)**2+((y-9)/2.6)**2<=1;if(a||b)return j<9?lf:'#1f5a2a';}
   if(k==='snow'&&j>=42&&j<=47&&Math.abs(x-24)<22)return '#ffffff';}));}
-SPR.orb=[0,1].map(f=>outline(rimg(24,24,(i,j)=>{const x=i+.5-12,y=j+.5-12,d=x*x+y*y;if(d>121)return;if(Math.abs(y)<1.2&&d>60)return '#ffd84a';if(d<20)return d<6?'#ffffff':f?'#ff4a8a':'#ff8ad8';if(x+y<-6)return '#d8dcf0';return d>90?'#4a4a6a':'#7a7ea0';})));
-SPR.rock=outline(rimg(9,9,(i,j)=>{const d=(i-4)**2+(j-4)**2;if(d>17)return;return(i+j)%5===0?'#5a4a6a':d<6&&i<4?'#b0a0c0':'#8a7a9a';}));
+// --- Nova Medusa (World 10 boss): a star-jelly. Spiky (spin-stomp only) while it floats; soft when it sinks ---
+const NOVA_TENT=[9,15,25,31];
+const novaSprite=(f,spiky)=>outline(rimg(40,40,(i,j)=>{const x=i+.5-20,y=j+.5-13;
+ if(y<=0){const d=x*x/289+y*y/144;if(d>1)return;if(spiky&&y<-6&&(i+j)%4===0&&d>0.8)return '#ffe0f4';if(d<0.3&&y<-5)return '#fff4ff';if((i*3+j*5)%13===0)return '#ffd84a';return d>0.7?(spiky?'#c03060':'#7a4ad0'):(spiky?'#ff6aa0':'#c79cff');}
+ for(const t of NOVA_TENT)if(i===t+Math.round(Math.sin(j*0.55+t+f*1.6)*1.6)&&j<=30+(t%5))return j%3===0?'#ffd84a':(spiky?'#ff6aa0':'#8a5ae0');}));
+SPR.novaN=[0,1].map(f=>novaSprite(f,false));
+SPR.novaS=[0,1].map(f=>novaSprite(f,true));
 SPR.plat=rimg(48,8,(i,j)=>{if(j===0||j===7||i===0||i===47)return '#1b1026';if(j===1)return '#ffe68a';if(j===6)return '#a0622a';if(j>=3&&j<=4&&(i%12===5||i%12===6))return '#7a3a18';return '#e0a040';});
 
 // ================= themes & tiles =================
@@ -388,7 +393,7 @@ const WORLDS=[
  {name:'MOONLIT MARSH',theme:'night',en:'gkswpb',cannon:1,land:'#7a5ad0',landD:'#4a3090',sea:'#1a2458',names:['FIREFLY FEN','BOGGY BANKS','GLOWSHROOM CAVE','LILYPAD LEAPS','WILLOW WALK','MISTY MIRE','MOONSHADE MANOR']},
  {name:'BRAMBLE VOLCANO',theme:'volcano',en:'gkswpb',cannon:1,land:'#6a4a4a',landD:'#3a2424',sea:'#b0301c',names:['ASHEN ASCENT','MAGMA MARCH','CINDER CAVE','LAVA LEAPS','SCORCHED STEPS','ERUPTION EDGE','BRAMBLE KEEP']},
  {name:'STARLIGHT SUMMIT',theme:'starlight',en:'gkswpb',cannon:1,secret:1,land:'#ff8ad8',landD:'#c04aa0',sea:'#2a0e48',names:['TWINKLE TRAIL','COMET CLOUDS','NEBULA NOOK','MOONBEAM MAZE','STARDUST STEPS','GALAXY GLIDE','AURORA ARCH','SUMMIT OF STARS']},
- {name:'NEBULA GARDENS',theme:'nebula',en:'gkjsyb',cannon:1,nebula:1,land:'#5ad0c0',landD:'#2a8a80',sea:'#0e0830',names:['COMET COVE','ORBIT ORCHARD','CRATER CAVERNS','STARPETAL PATH','MOONVINE MAZE','METEOR MEADOW','ASTEROID ARBOR','GRAVITY GROVE','SUPERNOVA STEPS','ORBITRON CORE']}];
+ {name:'NEBULA GARDENS',theme:'nebula',en:'gkjsyb',cannon:1,nebula:1,land:'#5ad0c0',landD:'#2a8a80',sea:'#0e0830',names:['COMET COVE','ORBIT ORCHARD','CRATER CAVERNS','STARPETAL PATH','MOONVINE MAZE','METEOR MEADOW','ASTEROID ARBOR','GRAVITY GROVE','SUPERNOVA STEPS','NOVA DEPTHS']}];
 const SLOT_TYPES=['over','over','under','athletic','over','athletic','castle'],SECRET_TYPES=['over','athletic','under','over','athletic','under','athletic','over'],NEBULA_TYPES=['over','athletic','under','over','athletic','under','over','athletic','athletic','castle'];
 // DEMO is switched to true by scripts/build-web.js for the in-browser demo (World 1 only).
 const DEMO=false;
@@ -596,8 +601,8 @@ function spawnDef(d){const X=d.x*16,Y=d.y*16;
   case 'x':ents.push({k:'en',type:'crusher',plat:true,x:X-4,y:Y,w:24,h:32,y0:Y,st:'wait',vy:0,t:0,dx:0,dy:0});break;
   case 'h':case 'v':case 'f':ents.push({k:'plat',plat:true,type:d.c,x:X,y:Y,w:48,h:8,x0:X,y0:Y,t:0,dx:0,dy:0,vy:0,rt:0});break;
   case 'r':ents.push({k:'bar',cx:X+8,cy:Y+8,a:d.x*0.7,dir:d.x%2?1:-1,x:X-32,y:Y-32,w:80,h:80});break;
-  case 'o':{const kind=wOf(cur)===NB?8:Math.min(7,cur/7|0),hp=[2,2,3,3,3,3,3,4,3][kind]+(HARD()?1:0);const o={k:'en',type:'boss',kind,x:X,y:Y+16-28,w:28,h:28,vx:0,vy:0,hp,max:hp,inv:0,chip:0,st:'idle',t:0,dir:-1,mode:'',m:0};
-   if(kind===8){o.fly=true;o.w=o.h=24;}if(kind===0||kind===4){o.fly=true;o.y=o.y0=kind===0?72:48;}if(kind===5){o.x=X-40;o.y0=110;o.y=110;o.mode='up';}if(cur===FINAL){o.bridge=true;o.spiky=true;o.hp=1;o.max=3;}ents.push(o);break;}
+  case 'o':{const kind=wOf(cur)===NB?8:Math.min(7,cur/7|0),hp=[2,2,3,3,3,3,3,4,4][kind]+(HARD()?1:0);const o={k:'en',type:'boss',kind,x:X,y:Y+16-28,w:28,h:28,vx:0,vy:0,hp,max:hp,inv:0,chip:0,st:'idle',t:0,dir:-1,mode:'',m:0};
+   if(kind===8){o.fly=true;o.w=28;o.h=14;o.y=o.y0=118;o.spiky=true;}if(kind===0||kind===4){o.fly=true;o.y=o.y0=kind===0?72:48;}if(kind===5){o.x=X-40;o.y0=110;o.y=110;o.mode='up';}if(cur===FINAL){o.bridge=true;o.spiky=true;o.hp=1;o.max=3;}ents.push(o);break;}
   case 'G':{const idx=medalIdx++;const got=(save.medals[cur]||[]).includes(idx)||lvMed.bank.includes(idx);ents.push({k:'medal',idx,got,x:X,y:Y,w:16,h:16,t:d.x*7});break;}
   case 'D':ents.push({k:'door',x:X,y:Y-8,w:16,h:24,room:spawnRoom<0?doorN++:-1});break;
   case 'K':ents.push({k:'check',x:X,y:Y-16,w:16,h:32,got:!!(checkpoint&&checkpoint.lvl===cur)});break;
@@ -764,12 +769,13 @@ function updEnt(e){
     case 6:// Bog Toad: big leaps toward you
      if(e.on){e.vx=0;if(++e.m>70-rage*15){e.vx=tw*(2+rage*0.5);e.vy=-7;e.on=false;e.m=0;SFX.jump();}}
      bossGround(e);if(HARD()&&wasAir&&e.on&&cnt('grump')<2&&Math.random()<0.45)ents.push({k:'en',type:'grump',x:ec-7,y:e.y,w:14,h:14,vx:-tw*0.7,vy:-4,t:0});e.dir=e.vx?Math.sign(e.vx):tw;break;
-    case 8:// Orbitron: a core inside rings of asteroids; each hit removes the outer ring; last ring = gravity pull
-     {const ccx0=L0+120;if(!e.rings){e.rings=[];for(let r=0;r<e.max;r++)e.rings.push({r:37+r*14,n:8+r*3,a:r*1.7,dir:r%2?-1:1});}
-      const spd=0.011*(1+(e.max-e.hp)*0.55)*(HARD()?1.25:1);for(const R of e.rings)R.a+=spd*R.dir;
-      e.x=ccx0-e.w/2;e.y=84-e.h/2+Math.sin(e.t*0.03)*6;const cx2=e.x+e.w/2,cy2=e.y+e.h/2,px2=p.x+p.w/2,py2=p.y+p.h/2;
-      if(e.hp>0&&!p.dead&&e.inv<=0)for(const R of e.rings.slice(0,e.hp))for(let k=3;k<R.n;k++){const a=R.a+k*TAU/R.n,ax=cx2+Math.cos(a)*R.r,ay=cy2+Math.sin(a)*R.r;if((ax-px2)**2+(ay-py2)**2<64){hurt();break;}}
-      if(e.hp===1&&!p.dead&&p.hurtT<=0)p.vx+=Math.sign(cx2-px2)*0.03;e.dir=tw;break;}
+    case 8:// Nova Medusa: floats and lobs star-seeds (spin-stomp only); sinks to the floor to be stomped; rising shockwaves
+     {e.spiky=e.mode==='';
+      if(e.mode===''){e.vx=appr(e.vx,tw*(0.6+rage*0.25),0.04);e.x+=e.vx;e.y=e.y0+Math.sin(e.t*0.05)*5;if(++e.m%(HARD()?50:65)===0)ents.push({k:'en',type:'ball',x:ec-5,y:e.y+e.h,w:10,h:10,vx:clamp((pc-ec)/70,-2.2,2.2),vy:-2.5});if(e.m>150-rage*15){e.mode='sink';e.m=0;}}
+      else if(e.mode==='sink'){e.vx=0;e.y=Math.min(192-e.h,e.y+2.5);if(e.y>=192-e.h){e.mode='low';e.m=0;shake=6;SFX.thud();}}
+      else if(e.mode==='low'){e.vx=0;if(++e.m>80-rage*10){e.mode='rise';e.m=0;for(const sx of[-1,1])ents.push({k:'en',type:'ball',x:ec-5,y:180,w:10,h:10,vx:sx*2.4,vy:-3.2});SFX.boss();}}
+      else{e.vx=0;e.y=Math.max(e.y0,e.y-2);if(e.y<=e.y0){e.y=e.y0;e.mode='';e.m=0;}}
+      e.x=clamp(e.x,L0,R0);e.dir=tw;break;}
     default:// Baron Bramble: fire breath + hammer barrage
      {if(e.cut){e.vx=0;bossGround(e);break;}const spd=0.6+0.4*rage;
       if(e.t%(130-rage*20)===60){ents.push({k:'haz',type:'fire',x:ec+tw*14-9,y:e.y+4,w:16,h:8,vx:tw*(2+rage*0.3),ty:p.y+(p.h>14?6:2),t:0});SFX.boss();}
@@ -878,7 +884,7 @@ function drawEnt(e){const p=P;
    case 'boss':{if(e.inv>0&&(frame>>2)%2&&!e.dying)break;const B=SPR.bosses[e.kind],d=e.dir>0?0:1;let img;
     switch(e.kind){case 0:img=B[(frame>>2)&1][d];break;case 1:img=B[e.spiky&&(frame>>2)%2?1:0][d];break;case 2:img=e.mode==='dizzy'?SPR.scarabShell[(frame>>3)&1]:B[(frame>>3)&1][d];break;case 3:img=B[(e.t%(110-(e.max-e.hp)*25))<18?1:0][d];break;case 4:img=B[e.mode==='swoop'?1:(frame>>3)&1][d];break;
      case 5:{ctx.fillStyle='#1b1026';ctx.fillRect(e.x+e.w/2-3,e.y+e.h,6,192-e.y-e.h);ctx.fillStyle='#2f9a30';ctx.fillRect(e.x+e.w/2-2,e.y+e.h,4,192-e.y-e.h);img=B[e.mode==='low'||e.m%50<14?1:0];blit(img,e.x+e.w/2-16,e.y-4,e.dying);img=null;break;}
-     case 6:img=B[e.on?0:1][d];break;case 8:{img=null;if(!e.dying&&e.rings){const cx2=e.x+e.w/2,cy2=e.y+e.h/2;if(!(e.inv>0&&(frame>>2)%2))for(const R of e.rings.slice(0,e.hp))for(let k=3;k<R.n;k++){const a=R.a+k*TAU/R.n;blit(SPR.rock,cx2+Math.cos(a)*R.r-4,cy2+Math.sin(a)*R.r-4);}}blit(SPR.orb[(frame>>3)&1],e.x,e.y,e.dying);break;}default:img=B[(frame>>4)&1][e.dir>0?1:0];}
+     case 6:img=B[e.on?0:1][d];break;case 8:{img=null;blit((e.spiky?SPR.novaS:SPR.novaN)[(frame>>4)&1],e.x+e.w/2-20,e.y-12,e.dying);break;}default:img=B[(frame>>4)&1][e.dir>0?1:0];}
     if(img)blit(img,e.x+e.w/2-img.width/2,e.y+e.h-img.height,e.dying);break;}
    case 'ball':blit(SPR.ball,e.x,e.y);break;}
   if(TH.key==='nebula'&&!e.dying&&(e.type==='grump'||e.type==='shell'&&e.state==='walk'||e.type==='thistle'||e.type==='bee')){const hx=e.x+e.w/2,hy=e.y+(e.type==='bee'?2:e.type==='shell'?6:3);ctx.fillStyle='rgba(180,240,255,0.25)';ctx.fillRect(hx-8,hy-8,16,14);ctx.fillStyle='rgba(220,250,255,0.85)';ctx.fillRect(hx-8,hy-8,16,1);ctx.fillRect(hx-9,hy-7,1,12);ctx.fillRect(hx+8,hy-7,1,12);ctx.fillRect(hx-5,hy-6,2,2);}
