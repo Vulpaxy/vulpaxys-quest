@@ -571,7 +571,10 @@ const lvLabel=i=>{const w=wOf(i),k=kOf(i);return w===SW?'9-'+(k+1):w===NB?'10-'+
 const SOLID=new Set(['#','B','?','M','F','U','*','I','Y','E','S','n','T','t','^','Q','V']);
 let save={cleared:0,medals:{},secretSeen:false,mode:'easy',char:'vulpaxy'};
 try{const s=JSON.parse(localStorage.getItem('vulpaxy_quest_v2')||'null');if(s&&typeof s.cleared==='number')save={cleared:s.cleared,medals:s.medals||{},secretSeen:!!s.secretSeen,nebulaSeen:!!s.nebulaSeen,run:s.run||null,mode:s.mode==='hard'?'hard':'easy',char:s.char||'vulpaxy'};}catch(e){}
-function saveGame(){save.run={lives,power,gems,score,reserve};try{localStorage.setItem('vulpaxy_quest_v2',JSON.stringify(save));}catch(e){}}
+function saveGame(){save.run={lives,power,gems,score,reserve};try{
+  // Never replace stored progress with an empty default save (the blank save that wiped the 100% save).
+  if(save.cleared===0&&!Object.keys(save.medals).length){const old=JSON.parse(localStorage.getItem('vulpaxy_quest_v2')||'null');if(old&&old.cleared>0)return;}
+  localStorage.setItem('vulpaxy_quest_v2',JSON.stringify(save));}catch(e){}}
 let state='title',timer=0,frame=0,lives=5,gems=0,score=0,power=0,cur=0,checkpoint=null,reserve=null;
 if(save.run&&typeof save.run.lives==='number'&&save.run.lives>0){lives=save.run.lives;power=save.run.power|0;gems=save.run.gems|0;score=save.run.score|0;reserve=save.run.reserve||null;}
 addEventListener('beforeunload',()=>{if(state!=='dying'&&state!=='gameover')saveGame();});addEventListener('visibilitychange',()=>{if(document.hidden&&state!=='dying'&&state!=='gameover')saveGame();});
