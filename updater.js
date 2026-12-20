@@ -76,19 +76,16 @@ async function portableUpdate(win, rel) {
     // The script holds no paths: they come in environment variables, which cmd reads correctly whatever
     // characters the folder names have (accents, %, &). Windows' own tools are called by full path,
     // since tools like Git's find.exe can sit earlier on the PATH. `ping` is the delay because
-    // `timeout` returns at once without a console. First wait for the portable launcher (our parent
-    // process, which holds the exe open) to exit, then retry the move. If the swap still fails, the
+    // `timeout` returns at once without a console. Retry the move until the portable launcher (our parent
+    // process, which holds the exe open) lets go of it. If the swap still fails, the
     // .new file stays behind and the next run sends the player to the download page.
     const bat = path.join(app.getPath('temp'), 'vq-update.cmd');
     const W = '%SystemRoot%\\System32\\';
     const L = [
       '@echo off', "title Vulpaxy's Quest updater",
-      'echo Updating Vulpaxy\'s Quest. This window closes by itself.', 'echo Waiting for the game to close...', 'set n=0',
-      ':wait', `${W}tasklist.exe /fi "PID eq %VQ_PID%" /nh 2>nul | ${W}find.exe " %VQ_PID% " >nul || goto swap`,
-      'set /a n+=1', 'if %n% geq 300 goto swap', `${W}ping.exe -n 2 127.0.0.1 >nul`, 'goto wait',
-      ':swap', 'echo Installing the new version...', 'set m=0',
+      'echo Updating Vulpaxy\'s Quest. This window closes by itself.', 'echo Installing the new version...', 'set m=0',
       ':retry', 'move /y "%VQ_NEW%" "%VQ_EXE%" >nul 2>&1 && (echo swapped>"%VQ_LOG%") && goto run',
-      'set /a m+=1', 'if %m% geq 60 (echo failed>"%VQ_LOG%") & goto run', `${W}ping.exe -n 2 127.0.0.1 >nul`, 'goto retry',
+      'set /a m+=1', 'if %m% geq 600 (echo failed>"%VQ_LOG%") & goto run', `${W}ping.exe -n 1 127.0.0.1 >nul`, 'goto retry',
       ':run', 'echo Starting the game...', 'start "" "%VQ_EXE%"', 'del "%~f0"'];
     fs.writeFileSync(bat, L.join('\r\n') + '\r\n');
     const env = { ...process.env, VQ_PID: String(process.ppid), VQ_NEW: tmp, VQ_EXE: exe, VQ_LOG: path.join(app.getPath('temp'), 'vq-update.log') };
