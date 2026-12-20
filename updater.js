@@ -71,7 +71,8 @@ async function portableUpdate(win, rel) {
       shell.showItemInFolder(dl);
       return;
     }
-    // Swap the files once this copy has fully closed, then start the game.
+    // Swap the files once this copy has fully closed, then start the game. The script runs in a visible
+    // console window that says what it is doing, so players can see the update happen.
     // The script holds no paths: they come in environment variables, which cmd reads correctly whatever
     // characters the folder names have (accents, %, &). Windows' own tools are called by full path,
     // since tools like Git's find.exe can sit earlier on the PATH. `ping` is the delay because
@@ -81,16 +82,17 @@ async function portableUpdate(win, rel) {
     const bat = path.join(app.getPath('temp'), 'vq-update.cmd');
     const W = '%SystemRoot%\\System32\\';
     const L = [
-      '@echo off', 'set n=0',
+      '@echo off', "title Vulpaxy's Quest updater",
+      'echo Updating Vulpaxy\'s Quest. This window closes by itself.', 'echo Waiting for the game to close...', 'set n=0',
       ':wait', `${W}tasklist.exe /fi "PID eq %VQ_PID%" /nh 2>nul | ${W}find.exe " %VQ_PID% " >nul || goto swap`,
       'set /a n+=1', 'if %n% geq 300 goto swap', `${W}ping.exe -n 2 127.0.0.1 >nul`, 'goto wait',
-      ':swap', 'set m=0',
+      ':swap', 'echo Installing the new version...', 'set m=0',
       ':retry', 'move /y "%VQ_NEW%" "%VQ_EXE%" >nul 2>&1 && (echo swapped>"%VQ_LOG%") && goto run',
       'set /a m+=1', 'if %m% geq 60 (echo failed>"%VQ_LOG%") & goto run', `${W}ping.exe -n 2 127.0.0.1 >nul`, 'goto retry',
-      ':run', 'start "" "%VQ_EXE%"', 'del "%~f0"'];
+      ':run', 'echo Starting the game...', 'start "" "%VQ_EXE%"', 'del "%~f0"'];
     fs.writeFileSync(bat, L.join('\r\n') + '\r\n');
     const env = { ...process.env, VQ_PID: String(process.ppid), VQ_NEW: tmp, VQ_EXE: exe, VQ_LOG: path.join(app.getPath('temp'), 'vq-update.log') };
-    spawn(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'cmd.exe'), ['/d', '/c', bat], { detached: true, stdio: 'ignore', windowsHide: true, env }).unref();
+    spawn(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'cmd.exe'), ['/d', '/c', bat], { detached: true, stdio: 'ignore', windowsHide: false, env }).unref();
     app.quit();
   } catch (e) {
     if (!win.isDestroyed()) win.setProgressBar(-1);

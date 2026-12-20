@@ -612,11 +612,23 @@ function spawnDef(d){const X=d.x*16,Y=d.y*16;
 let ARENA=null,ROOMS=[],inRoom=null,spawnRoom=-1,doorN=0;const lvMed={pend:[],bank:[]};const HARD=()=>save.mode==='hard'&&!DEMO;
 function commitMedals(){const all=lvMed.bank.concat(lvMed.pend);if(!all.length)return;const m=save.medals[cur]||(save.medals[cur]=[]);for(const i of all)if(!m.includes(i))m.push(i);lvMed.bank=[];lvMed.pend=[];if(checkpoint&&checkpoint.lvl===cur)checkpoint.bank=[];saveGame();}
 function setMode(md){if(save.mode===md)return;save.mode=md;if(md==='easy'&&(state==='pause'||state==='play'))commitMedals();saveGame();SFX.check();}
+// A few extra enemies at random spots on flat ground, different every time a level starts.
+// Not in castles or boss arenas, never near the start, a checkpoint, the goal or another enemy.
+function addRandomFoes(i,L){const def=LV[i];if(def.type==='castle'||L.arena)return;
+ const Wd=WORLDS[wOf(i)],kinds=(Wd.en.replace(/[pbwy]/g,'')||'g').split(''),wi=wOf(i);
+ const goal=ents.find(e=>e.k==='goal'),endX=goal?goal.x/16-8:LW-10,taken=[];
+ for(const e of ents)if(e.k==='en'||e.k==='check'||e.k==='door')taken.push(e.x/16);
+ const ground=x=>{for(let dx=-1;dx<=1;dx++){const c=x+dx;if(!SOLID.has(grid[12][c])||!SOLID.has(grid[13][c]))return false;for(let y=8;y<=11;y++)if(grid[y][c]!=='.')return false;}return true;};
+ let want=Math.min(3+wi,9)+(HARD()?2:0),tries=0;
+ while(want>0&&tries++<300){const x=16+Math.floor(Math.random()*Math.max(1,endX-16));
+  if(x>=endX||!ground(x)||taken.some(t=>Math.abs(t-x)<5))continue;
+  taken.push(x);want--;spawnDef({c:kinds[Math.floor(Math.random()*kinds.length)],x,y:11});}}
 function startLevel(i){cur=i;const def=LV[i];const L=makeLevel(def);grid=L.grid;LW=L.w;ARENA=L.arena;TH=THEMES[def.theme];TL=tilesFor(TH);
  ents=[];parts=[];bumps=[];cannons=[];lockX=null;bossDown=0;medalIdx=0;shake=0;startPos={x:34,y:192};lvMed.pend=[];lvMed.bank=(checkpoint&&checkpoint.lvl===i&&checkpoint.bank)?checkpoint.bank.slice():[];
  for(let y=0;y<14;y++)for(let x=0;x<LW;x++)if(grid[y][x]==='n')cannons.push({x,y,t:90+((x*37)%60)});
  for(const d of L.ents)if(d.c==='K')for(let x=d.x+2;x<=d.x+6;x++){let ok=SOLID.has(grid[12][x]||'.');for(let y=6;y<=11;y++)if(grid[y][x]!=='.')ok=false;if(ok){grid[8][x]='M';break;}}
  doorN=0;spawnRoom=-1;inRoom=null;for(const d of L.ents)spawnDef(d);
+ addRandomFoes(i,L);
  ROOMS=(L.rooms||[]).map((r,ri)=>{const keep=ents;ents=[];spawnRoom=ri;for(const d of r.ents)spawnDef(d);spawnRoom=-1;const live=ents;ents=keep;return{grid:r.grid,w:r.w,ents:live};});
  if(i===FINAL)ents.push({k:'axe',x:213*16,y:130,w:16,h:62,cut:-1});
  const sp=(checkpoint&&checkpoint.lvl===i)?checkpoint:startPos;
