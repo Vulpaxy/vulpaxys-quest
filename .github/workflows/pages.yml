@@ -1,8 +1,6 @@
 name: Web demo on GitHub Pages
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
